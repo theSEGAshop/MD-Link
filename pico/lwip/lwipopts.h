@@ -15,13 +15,19 @@
 #define MEM_SIZE                    (24 * 1024)
 #define MEMP_NUM_TCP_SEG            32
 #define MEMP_NUM_ARP_QUEUE          10
-#define PBUF_POOL_SIZE              24
+#if PICO_RP2350
+#define PBUF_POOL_SIZE              48      /* (room for a full https window and the radio's stream) */
+#else
+#define PBUF_POOL_SIZE              32      /* (Pico W: less RAM) */
+#endif
 #define LWIP_ARP                    1
 #define LWIP_ETHERNET               1
 #define LWIP_ICMP                   1
 #define LWIP_RAW                    1
 #define TCP_MSS                     1460
-#define TCP_WND                     (8 * TCP_MSS)
+/* (16 segments: a TLS record is up to 16 KB and can't be read until all of it is in, so a smaller window
+   stalls an https download for good - Feedspot's server sends full-size records) */
+#define TCP_WND                     (16 * TCP_MSS)
 #define TCP_SND_BUF                 (8 * TCP_MSS)
 #define TCP_SND_QUEUELEN            ((4 * (TCP_SND_BUF) + (TCP_MSS - 1)) / (TCP_MSS))
 #define LWIP_NETIF_STATUS_CALLBACK  1

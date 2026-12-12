@@ -19,6 +19,7 @@
 
 #define UA "Mozilla/5.0 (MDMC; Mega Drive Media Centre; TSS Studios)"
 #define NMAX 60
+#define FS_MAX 30                       /* Feedspot: the first 30 feeds of a topic (its pages are ~600 KB: stop early) */
 typedef struct { char t[112]; char d[200]; } item_t;   /* items: title, summary; feeds: name, address */
 static item_t it[NMAX];
 static uint8_t nit, it_is_feeds;
@@ -168,7 +169,7 @@ static void fs_feed(const uint8_t *p, uint32_t n)
             if (fs_st == 1) { fs_url[fs_n < sizeof fs_url ? fs_n : sizeof fs_url - 1] = 0; fs_st = 2; }
             else {
                 buf[fs_n < sizeof buf ? fs_n : sizeof buf - 1] = 0; fs_st = 0;
-                if (nit < NMAX) {      /* %-decode the address */
+                if (nit < FS_MAX) {    /* %-decode the address */
                     char *w = it[nit].d; const char *r = fs_url; size_t k = 0;
                     while (*r && k < sizeof it[nit].d - 1) { if (*r == '%' && r[1] && r[2]) { char h[3] = { r[1], r[2], 0 }; w[k++] = (char)strtoul(h, 0, 16); r += 3; } else w[k++] = *r++; }
                     w[k] = 0;
@@ -204,7 +205,7 @@ static err_t on_recv(void *a, struct altcp_pcb *pc, struct pbuf *p, err_t e)
     for (uint16_t off = 0; off < p->tot_len;) { const uint16_t k = pbuf_copy_partial(p, tmp, sizeof tmp, off); if (!k) break; http_parse_feed(&hp, tmp, k); off = (uint16_t)(off + k); }
     altcp_recved(pc, p->tot_len); pbuf_free(p);
     c_t = to_ms_since_boot(get_absolute_time());
-    if (nit >= NMAX || c_bytes > 900000) c_st = 4;         /* enough */
+    if (nit >= (pmode == P_FEEDSPOT ? FS_MAX : NMAX) || c_bytes > 900000) c_st = 4;         /* enough */
     return ERR_OK;
 }
 static void on_err(void *a, err_t e) { (void)a; (void)e; pcb = 0; c_st = hp.headers_done ? 4 : 5; }
