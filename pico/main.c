@@ -63,9 +63,18 @@
 #ifndef NPL_FW_BUILD
 #define NPL_FW_BUILD "local"              /* the workflow passes the commit it built */
 #endif
-/* The page reads the build name out of the firmware file it sends over Wi-Fi: this text stays in the image. */
-const char build_tag[] __attribute__((used)) = "NPL-BUILD:" NPL_FW_BUILD;
+
+/* The page reads the build name out of the firmware file it sends over Wi-Fi.
+ * Keep it in a named section + force a real reference so --gc-sections / LTO
+ * cannot drop it. */
+__attribute__((used, section(".rodata.build_tag")))
+const char build_tag[] = "NPL-BUILD:" NPL_FW_BUILD;
 #define FW_BUILD (build_tag + 10)
+
+/* Touch the string so the compiler/linker must keep it even under LTO. */
+static void force_keep_build_tag(void) {
+    (void)build_tag[0];
+}
 
 /* The flash as it is: on the RP2350, XIP_BASE shows the slot this copy runs from (the boot ROM maps it there),
    so the settings and the other slot are read through the alias that isn't moved. */
