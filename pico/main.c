@@ -187,6 +187,9 @@ static void core1_chan(void)
 
 static void core1_main(void)
 {
+    force_keep_build_tag();   /* ensure NPL-BUILD: stays in the image */
+
+    stdio_init_all();
     flash_safe_execute_core_init();                    /* core 0 may pause this core for a moment to write the flash */
     bridge_init(&br, hw_read, hw_set, 0, bridge_out, 0);
     link_timing();
