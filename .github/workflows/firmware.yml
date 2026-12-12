@@ -18,6 +18,7 @@ jobs:
   firmware:
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
 
       # GitHub's package mirror sometimes stalls for half an hour or more: give each try 6 minutes, three tries
       - name: Tools
