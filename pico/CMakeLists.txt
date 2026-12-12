@@ -84,3 +84,5 @@ endif()
 
 set(NPL_FW_BUILD "local" CACHE STRING "Build name printed at power-on (the workflow passes the commit)")
 target_compile_definitions(npl_adapter PRIVATE NPL_FW_BUILD="${NPL_FW_BUILD}")
+# Force the build tag to stay in the image even with --gc-sections
+target_link_options(npl_adapter PRIVATE -Wl,-u,build_tag)
