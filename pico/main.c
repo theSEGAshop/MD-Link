@@ -64,7 +64,7 @@
 #define NPL_FW_BUILD "local"              /* the workflow passes the commit it built */
 #endif
 /* The page reads the build name out of the firmware file it sends over Wi-Fi: this text stays in the image. */
-static const char build_tag[] __attribute__((used)) = "NPL-BUILD:" NPL_FW_BUILD;
+const char build_tag[] __attribute__((used)) = "NPL-BUILD:" NPL_FW_BUILD;
 #define FW_BUILD (build_tag + 10)
 
 /* The flash as it is: on the RP2350, XIP_BASE shows the slot this copy runs from (the boot ROM maps it there),
