@@ -1,0 +1,116 @@
+# MD-Link: builds the link adapter's firmware for the Pico 2 W (npl_adapter.uf2, two-slot layout) and the Pico W
+# (npl_adapter_picow.uf2), runs the adapter's own tests, and on main keeps firmware/ current. Every game that uses
+# the adapter (Neo-Pool MD, Neo-Pool SMS, MDMC, MSMC) takes its firmware and adapter code from here.
+name: MD-Link firmware
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+
+      # GitHub's package mirror sometimes stalls for half an hour or more: give each try 6 minutes, three tries
+      - name: Tools
+        timeout-minutes: 20
+        run: |
+          for try in 1 2 3; do
+            if timeout 360 sh -c 'sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update && \
+                sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y gcc-arm-none-eabi libnewlib-arm-none-eabi \
+                  libstdc++-arm-none-eabi-newlib cmake ninja-build python3 build-essential libusb-1.0-0-dev pkg-config'; then exit 0; fi
+            echo "the package download stalled or failed (try $try): again"; sleep 10
+          done
+          exit 1
+
+      - name: Pico SDK
+        run: |
+          git clone --depth 1 --branch 2.1.1 https://github.com/raspberrypi/pico-sdk.git "$HOME/pico-sdk"
+          git -C "$HOME/pico-sdk" submodule update --init --depth 1
+
+      - name: Build the firmware (Pico 2 W and Pico W)
+        run: |
+          export PICO_SDK_PATH="$HOME/pico-sdk"
+          grep -rhn "define CYW43_AUTH_" "$PICO_SDK_PATH/lib/cyw43-driver/src" || true   # WPA3 modes in this SDK's driver
+          cmake -S pico -B build -G Ninja -DPICO_BOARD=pico2_w -DCMAKE_BUILD_TYPE=Release -DNPL_FW_BUILD="${GITHUB_SHA::7}"
+          cmake --build build
+          cmake -S pico -B build-picow -G Ninja -DPICO_BOARD=pico_w -DCMAKE_BUILD_TYPE=Release -DNPL_FW_BUILD="${GITHUB_SHA::7}"
+          cmake --build build-picow
+          cp build/npl_adapter_ab.uf2 npl_adapter.uf2          # the Pico 2 W's: with the two-slot layout
+          cp build-picow/npl_adapter.uf2 npl_adapter_picow.uf2
+          ls -l npl_adapter.uf2 npl_adapter_picow.uf2
+
+      # The firmware has NO Wi-Fi settings or adapter key in it (the page adds them, in the browser): fail the job
+      # if a block in either board's settings sector (the last 4 KB of 4 MB / of 2 MB) ever shows up.
+      - name: Check the firmware has no settings in it
+        run: |
+          python3 - <<'PY'
+          import struct
+          for name, fam, top in (('npl_adapter.uf2', 0xE48BFF57, 0x10400000), ('npl_adapter_picow.uf2', 0xE48BFF56, 0x10200000)):
+              d = open(name, 'rb').read()
+              blocks = [struct.unpack('<IIIIIIII', d[i*512:i*512+32]) for i in range(len(d) // 512)]
+              assert any(b[7] == fam for b in blocks), name + ': not built for the right chip'
+              bad = [i for i, b in enumerate(blocks) if top - 4096 <= b[3] < top]
+              assert not bad, name + ': a block in the settings sector: ' + str(bad)
+              assert b'NPLA\x02' not in d and b'NPLA\x03' not in d, name + ': a settings block is in the firmware'
+              assert max(b[3] + b[4] for b in blocks if b[7] == fam) <= top - 4096, name + ': the firmware runs into the settings sector'
+              print('no settings in', name, len(blocks), 'blocks')
+          # the Pico 2 W's file: the partition table at the start, the firmware in slot A (8 KB, 1.5 MB), one transfer
+          d = open('npl_adapter.uf2', 'rb').read()
+          blocks = [struct.unpack('<IIIIIIII', d[i*512:i*512+32]) for i in range(len(d) // 512)]
+          assert all(b[7] == 0xE48BFF57 and b[6] == len(blocks) for b in blocks), 'npl_adapter.uf2: not all absolute blocks of one transfer'
+          assert blocks[0][3] == 0x10000000 and d[32:36] == bytes.fromhex('d3deffff'), 'npl_adapter.uf2: no partition table first'
+          img = [b for b in blocks if b[3] >= 0x10002000]
+          assert img[0][3] == 0x10002000 and max(b[3] + b[4] for b in img) <= 0x10002000 + 1536 * 1024, 'npl_adapter.uf2: the firmware is not in slot A'
+          assert b'NPL-BUILD:' in d, 'npl_adapter.uf2: no build name for the page'
+          print('npl_adapter.uf2: partition table and slot A,', len(img), 'firmware blocks')
+          PY
+
+      - name: Test the link's message security and the Wi-Fi updates (the adapter's C on its own)
+        run: |
+          cc -O2 -Wall -I. -o tests/sec_check tests/sec_check.c npl_sec.c && tests/sec_check selftest
+          cc -O2 -Wall -I. -o tests/ota_check tests/ota_check.c npl_ota.c npl_sec.c && tests/ota_check selftest
+
+      # The games' link pages fetch firmware/ from here when they build: keep it current on main, after the
+      # tests pass, only if the firmware changed, and never over a newer run's (sources changed since this commit).
+      - name: Keep firmware/ current (main only)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git fetch --depth=50 origin main
+          rc=0; git diff --quiet "$GITHUB_SHA" FETCH_HEAD -- . ':!firmware' || rc=$?
+          if [ "$rc" = 1 ]; then echo "main has newer sources than this run: leaving firmware/ to the newer run"; exit 0
+          elif [ "$rc" != 0 ]; then exit "$rc"; fi
+          git checkout -q -B keep-uf2 FETCH_HEAD
+          changed=0
+          for f in npl_adapter.uf2 npl_adapter_picow.uf2; do
+            if ! cmp -s "$f" "firmware/$f"; then cp "$f" "firmware/$f"; git add "firmware/$f"; changed=1; fi
+          done
+          if [ "$changed" = 1 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "firmware: rebuilt npl_adapter.uf2 / npl_adapter_picow.uf2 (no settings) [skip ci]"
+            git push origin HEAD:main
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npl_adapter
+          path: |
+            npl_adapter.uf2
+            npl_adapter_picow.uf2
+
+      - name: Release (tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            npl_adapter.uf2
+            npl_adapter_picow.uf2

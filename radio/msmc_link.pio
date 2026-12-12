@@ -1,0 +1,76 @@
+;
+; msmc_link.pio - the Master System Media Centre's link on the Neo-Pool-MD adapter (TSS Studios).
+; mdmc_link.pio for a Master System (or a Mega Drive in Master System mode), whose controller port can't drive
+; D0-D3: the command comes one bit at a time on TH, clocked by TR, and we never drive TH (mdmc_proto.h).
+;
+; Pins (Neo-Pool-MD wiring, BSS138 shifter):
+;   GP2..GP5  ->  console pins 1..4 (D0..D3)   the answer's nibbles
+;   GP6       <-  console pin 9 (TR)            the console's clock
+;   GP7       <-  console pin 7 (TH)            the command's bits (an input here: the console drives it)
+; OUT/SET base = GP2 (4 pins), IN base = GP7 (1 pin), TR waited on as "gpio 6".
+;
+;   1. Command, console -> adapter: 64 bits. The console sets TH with TR high, then pulls TR low: we sample TH on
+;      that edge. IN shifts left with autopush at 32 bits: two words, the first bit in bit 31. Then "irq 0 rel".
+;   2. The CPU answers with (number of data words - 1) and the DMA feeds the words.
+;   3. Turnaround: the console pulls TR low; only then do we drive D0-D3 (it waits to see 0xD, MDMC_MAGIC's
+;      high nibble).
+;   4. Every TR edge moves on one nibble; each word gives 8 nibbles, lowest first (as mdmc_link.pio).
+;   5. After the last nibble the console makes one more falling edge: we let go of D0-D3.
+; Noise: as mdmc_link.pio, a TR edge must still be there ~120 ns later (~240 ns in the answer) before it counts.
+
+.program msmc_link
+
+.wrap_target
+idle:
+    set pindirs, 0                      ; let go of D0-D3 (TH is never ours)
+    wait 1 gpio 6           [7]         ; TR high before a command
+    wait 1 gpio 6
+    set x, 1                            ; two command words
+cmd_word:
+    set y, 31                           ; 32 bits each
+cmd_bit:
+    wait 0 gpio 6           [7]         ; the console's strobe (TH was set first)
+    wait 0 gpio 6                       ; still low = real
+    in pins, 1                          ; TH = the bit
+    wait 1 gpio 6           [7]
+    wait 1 gpio 6
+    jmp y-- cmd_bit
+    jmp x-- cmd_word
+    irq nowait 0 rel                    ; both command words are in: CPU, build the answer
+    pull block                          ; CPU: number of data words - 1
+    mov x, osr
+    wait 0 gpio 6           [7]         ; turnaround strobe
+    wait 0 gpio 6
+    set pindirs, 15                     ; now we drive D0-D3
+data_word:
+    pull block                          ; the next 8 nibbles (DMA)
+    set y, 3
+nibble_pair:
+    out pins, 4                    [7]  ; even nibble (TR is low)
+    nop                            [7]  ; (blind a little longer while D0-D3 ring)
+    wait 1 gpio 6           [7]
+    wait 1 gpio 6           [7]         ; a TR edge must last ~240 ns to count
+    wait 1 gpio 6
+    out pins, 4                    [7]  ; odd nibble
+    nop                            [7]
+    wait 0 gpio 6           [7]
+    wait 0 gpio 6           [7]
+    wait 0 gpio 6
+    jmp y-- nibble_pair
+    jmp x-- data_word
+.wrap                                   ; the end strobe seen: back to idle
+
+% c-sdk {
+#include "hardware/clocks.h"
+
+static inline pio_sm_config msmc_link_config(uint offset, uint pin_d0, uint pin_th) {
+    pio_sm_config c = msmc_link_program_get_default_config(offset);
+    sm_config_set_in_pins(&c, pin_th);
+    sm_config_set_out_pins(&c, pin_d0, 4);
+    sm_config_set_set_pins(&c, pin_d0, 4);
+    sm_config_set_in_shift(&c, false, true, 32);     /* left, autopush every 32 bits: the first bit ends in bit 31 */
+    sm_config_set_out_shift(&c, true, false, 32);    /* right: each word's lowest nibble first */
+    sm_config_set_clkdiv(&c, (float)clock_get_hz(clk_sys) / 67500000.0f);
+    return c;
+}
+%}
