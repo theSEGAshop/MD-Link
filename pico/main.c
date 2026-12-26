@@ -244,7 +244,9 @@ static enum { MQ_IDLE, MQ_RESOLVING, MQ_CONNECTING, MQ_UP } mq_st;
 static int dbg_err = 0;
 static ip_addr_t broker_ip;
 static uint64_t retry_at_us;
+static uint8_t mq_fails;                /* drops and failed tries since the server last let us in */
 static uint64_t mq_started_us;
+static uint64_t mq_up_us;               /* when the server last let us in */
 static char client_id[24], t_status[64], t_ctl[64], t_ack[64], t_fw[64], t_fwst[64];
 static char room[17], t_pub[64], t_sub[64];
 static uint8_t room_key[SEC_ROOM_KEY];  /* this pairing's key: signs and checks every room message */
@@ -540,10 +542,14 @@ static void mq_drop(void)
 {
     if (!dbg_err) dbg_err = 4;
     printf("MQTT DROP (was state %d)\n", mq_st);
+    if (mq_st == MQ_UP && time_us_64() - mq_up_us > 10000000) mq_fails = 0;   /* it had been working: a fresh start */
     room_left();
     mq_st = MQ_IDLE;                                   /* first: mqtt_disconnect() calls on_connect() again */
     if (mq) mqtt_disconnect(mq);
-    retry_at_us = time_us_64() + 3000000;              /* try again in 3 s */
+    /* the first try again is at once: a game gives the link a few seconds, and a dropped connection is usually
+       back straight away. After that 1 s, then every 3 s, so a server that's really down isn't hammered. */
+    retry_at_us = time_us_64() + (mq_fails == 0 ? 100000u : mq_fails == 1 ? 1000000u : 3000000u);
+    if (mq_fails < 255) mq_fails++;
 }
 
 static void on_connect(mqtt_client_t *client, void *arg, mqtt_connection_status_t status)
@@ -557,6 +563,7 @@ static void on_connect(mqtt_client_t *client, void *arg, mqtt_connection_status_
         mq_drop(); return;
     }
     dbg_err = 0;
+    mq_up_us = time_us_64();
     mq_st = MQ_UP;
     mqtt_set_inpub_callback(client, on_pub_start, on_pub_data, NULL);
     mqtt_subscribe(client, t_ctl, 0, NULL, NULL);      /* the room the page gives us (retained, sealed) */

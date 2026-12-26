@@ -1,4 +1,10 @@
 /* link.c - two consoles over a Zero Tolerance link cable (see link.h). */
+#ifdef NP_LINKDBG                    /* Neo-Pool MD's debug build only: records what the link did */
+#include "linkdbg.h"
+#define LDBG(x) x
+#else
+#define LDBG(x)
+#endif
 #include "link.h"
 
 #define BUS      0x0F
@@ -37,7 +43,7 @@ void link_init(link_t *l, uint8_t (*rd)(void *), void (*set)(void *, uint8_t), v
 static void to_beacon(link_t *l)
 {
     l->state = LK_BEACON;
-    l->count = 0; l->hold = 0;
+    l->count = 0; l->hold = 0; l->alone = 0;
     set_low(l, 0);
 }
 
@@ -90,6 +96,7 @@ static void frame_in(link_t *l)
     const uint8_t n = l->rx_need;
     if (link_crc8(l->rx, (uint8_t)(n - 1)) != l->rx[n - 1]) { l->frames_bad++; return; }
     l->frames_ok++;
+    LDBG(if (!l->peer_ready_seen) ld_up();)
     l->bytes += n;
     l->peer_ready_seen = true;
     const uint8_t len = l->rx[0], seq = l->rx[1], ack = l->rx[2];
@@ -106,7 +113,7 @@ static uint8_t settled_bus(link_t *l)
     for (uint16_t k = 0; k < l->settle_reads; k++) v = l->hw_read(l->ctx);
     for (uint8_t same = 0, k = 0; same < 3 && k < 64; k++) {
         const uint8_t w = l->hw_read(l->ctx);
-        if ((w & BUS) == (v & BUS)) same++; else { same = 0; v = w; }
+        if ((w & BUS) == (v & BUS)) same++; else { same = 0; v = w; LDBG(ld.unsteady++;) }
     }
     return (uint8_t)(v & BUS);
 }
@@ -115,6 +122,7 @@ static uint8_t settled_bus(link_t *l)
 static void on_move(link_t *l)
 {
     l->moves++;
+    LDBG(ld_move(l);)
     l->quiet_frames = 0;
     if (l->sending) {                                   /* the receiver took our last nibble */
         l->tx_nib++;
@@ -129,7 +137,7 @@ static void on_move(link_t *l)
         *b = (l->rx_nib & 1) ? (uint8_t)((*b & 0xF0) | nib) : (uint8_t)(nib << 4);
         l->rx_nib++;
         if (l->rx_nib == 2) {                           /* the length byte */
-            if (l->rx[0] > LINK_MAX) { l->frames_bad++; l->resyncs++; to_beacon(l); return; }   /* lost step */
+            if (l->rx[0] > LINK_MAX) { LDBG(ld_drop(l, 'L');) l->frames_bad++; l->resyncs++; to_beacon(l); return; }   /* lost step */
             l->rx_need = (uint8_t)(l->rx[0] + 4);
         }
         if (l->rx_need != 0xFF && l->rx_nib == (uint8_t)(l->rx_need * 2)) { frame_in(l); l->rx_done = true; }
@@ -145,7 +153,7 @@ void link_service(link_t *l, uint16_t polls)
         if (s == l->peer_seen) continue;
         bool glitch = false;                           /* a glitch, not an edge */
         for (uint8_t k = 0; k < l->edge_reads && !glitch; k++) glitch = (uint8_t)((l->hw_read(l->ctx) >> 4) & 1) != s;
-        if (glitch) continue;
+        if (glitch) { LDBG(ld.glitch++;) continue; }
         l->peer_seen = s;
         on_move(l);
         if (l->state != LK_RUN) return;
@@ -160,7 +168,9 @@ void link_frame(link_t *l)
     switch (l->state) {
     case LK_BEACON:
         set_low(l, present_bit(h));
-        if (!(bus & peer_present)) l->count++; else l->count = 0;
+        /* exactly the two "I'm here" lines (and perhaps the other's "ready"): after a hiccup the other console may
+           still be stuck part-way through a frame, holding any old nibble on the bus, and that is not a hello */
+        if (strobe && (uint8_t)(bus | peer_ready) == (uint8_t)(BUS & ~(present_bit(h) | peer_present))) l->count++; else l->count = 0;
         if (l->count >= 4) { l->state = LK_READY; l->count = 0; l->hold = 0; }
         break;
     case LK_READY:
@@ -178,6 +188,9 @@ void link_frame(link_t *l)
         break;
     case LK_QUIET:
         if (bus == BUS && strobe) l->count++; else l->count = 0;
+        /* only the other's "I'm here": it is starting from the top (it dropped later than we did), so we must too.
+           Waiting for a quiet bus here used to cost 3 seconds, most of what the game allows before LINK LOST. */
+        if (strobe && bus == (uint8_t)(BUS & ~peer_present)) { if (++l->alone >= 6) { to_beacon(l); break; } } else l->alone = 0;
         if (++l->hold > 180) { l->resyncs++; to_beacon(l); break; }   /* never went quiet: start again */
         if (l->count >= (h ? 24 : 8)) run_begin(l);
         break;
@@ -185,7 +198,7 @@ void link_frame(link_t *l)
         /* until the first good frame, the other side may still be counting its quiet frames: a console
            whose main loop runs slower than 60 Hz (a busy screen) counts them more slowly than a link
            adapter does, so the start gets longer */
-        if (++l->quiet_frames > (l->peer_ready_seen ? LINK_TIMEOUT : LINK_START_TIMEOUT)) { l->resyncs++; to_beacon(l); }
+        if (++l->quiet_frames > (l->peer_ready_seen ? LINK_TIMEOUT : LINK_START_TIMEOUT)) { LDBG(ld_drop(l, 'T');) l->resyncs++; to_beacon(l); }
         break;
     default: break;
     }

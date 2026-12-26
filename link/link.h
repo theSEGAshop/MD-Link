@@ -46,6 +46,7 @@ typedef struct {
     uint8_t  low;                  /* lines we pull low now */
     uint8_t  peer_seen;            /* the other strobe as last seen (1 = high) */
     uint16_t count, hold;          /* frames in the current connect step */
+    uint8_t  alone;                /* QUIET: frames the other console has been back at BEACON */
     uint16_t quiet_frames;         /* frames since the other console last moved (RUN) */
     bool     peer_ready_seen;
 
