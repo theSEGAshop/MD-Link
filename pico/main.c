@@ -151,7 +151,10 @@ static bool chan_out(void *ctx, const uint8_t *m, uint16_t n) { (void)ctx; retur
  * link code takes ~11 us. The Pico reads ~100 times faster, so the same counts were ~1.5 us and ~0.1 us:
  * lines the console has just let go (pulled up through the level shifter and the cable: microseconds) were
  * read while still low, every frame failed its check and the link never got past the start (LED stayed on
- * the double blink). So the Pico waits the same sort of time instead: 60 us, and a strobe change must hold 2 us. */
+ * the double blink). So the Pico waits the same sort of time instead: 60 us, and a strobe change must hold 8 us.
+ * (It was 2 us: false flicks of 2-5 us on TR, as the BSS138 boards can make when the D lines move, put the
+ * count out of step and a HOST console never got past STARTING. mdmc_link.pio has its own guard for the same
+ * noise. The console's real strobe changes are ~100 us or more apart, so 8 us costs little.) */
 static void link_timing(void)
 {
     uint8_t (*volatile rd)(void *) = hw_read;          /* called the way link.c calls it */
@@ -160,7 +163,7 @@ static void link_timing(void)
     for (int i = 0; i < 20000; i++) acc += rd(0);
     const uint32_t us = time_us_32() - t0 + 1;
     (void)acc;
-    uint32_t settle = 60u * 20000u / us, edge = 2u * 20000u / us;
+    uint32_t settle = 60u * 20000u / us, edge = 8u * 20000u / us;
     if (settle < 12) settle = 12;
     if (settle > 60000) settle = 60000;
     if (edge < 1) edge = 1;
