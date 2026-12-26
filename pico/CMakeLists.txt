@@ -21,6 +21,7 @@ pico_sdk_init()
 add_executable(npl_adapter
     main.c
     ../bridge.c
+    ../linetest.c
     ../npsm.c
     ../chan.c
     ../npl_sec.c

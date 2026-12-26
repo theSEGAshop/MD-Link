@@ -56,6 +56,7 @@
 #include "lwip/apps/mqtt_priv.h"           /* struct mqtt_client_s: its size, for the heap check below */
 #include "config.h"
 #include "../bridge.h"
+#include "../linetest.h"
 #include "../chan.h"
 #include "../npl_sec.h"
 #include "../npl_ota.h"
@@ -191,15 +192,37 @@ static void core1_chan(void)
     chan_tick(&ch, now);
 }
 
+/* LINE TEST: the console tries the six wires one at a time (linetest.h). Looked for only while the link isn't past its
+ * beacon. While a test is on, the bridge and the radio leave the lines alone. */
+static linetest_t lnt;
+static volatile uint32_t lnt_answers;                  /* for core 0's log */
+static bool line_test(void)
+{
+    if (br.armed && br.L.state != LK_BEACON) return false;
+    const uint32_t v = gpio_get_all(), pins = 0x3Fu << PIN_D0;
+    static uint8_t low;
+    uint8_t lines = (uint8_t)((v & pins) >> PIN_D0);
+    if (br.armed) lines |= (uint8_t)(br.L.low & 0x0F); /* our own beacon isn't the console's */
+    const bool was = lnt.active;
+    const uint8_t l = linetest_poll(&lnt, time_us_32(), lines);
+    if (lnt.active && !was && br.armed) { br.armed = false; link_stop(&br.L); }
+    if (lnt.active && l != low) { low = l; gpio_set_dir_masked(pins, (uint32_t)l << PIN_D0); }
+    if (was && !lnt.active) { low = 0; gpio_set_dir_masked(pins, 0); }
+    lnt_answers = lnt.answers;
+    return lnt.active;
+}
+
 static void core1_main(void)
 {
     flash_safe_execute_core_init();                    /* core 0 may pause this core for a moment to write the flash */
     bridge_init(&br, hw_read, hw_set, 0, bridge_out, 0);
     link_timing();
     chan_init(&ch, &br, chan_out, 0);
+    linetest_init(&lnt);
     uint64_t next = time_us_64();
     for (;;) {
         core1_chan();
+        if (line_test()) { next = time_us_64(); continue; }
         bridge_service(&br, 64);
         /* the Mega Drive Media Centre says hello on the same lines while the Neo-Pool link isn't in use */
         if (!br.armed && radio_sniff()) {
@@ -708,6 +731,8 @@ static void led_frame(bool wifi)
 static const char *role_name(uint8_t r) { return r == BR_ROLE_HOST ? "HOST" : r == BR_ROLE_JOIN ? "JOIN" : "none"; }
 static void link_log(void)
 {
+    static uint32_t lnt_said;
+    if (lnt_answers != lnt_said) { lnt_said = lnt_answers; printf("LINE TEST: answered the console %lu times\n", (unsigned long)lnt_said); }
     static const char *const lk[] = { "off", "BEACON", "READY", "QUIET", "RUN" };
     static char last[200];
     static uint32_t last_ms;
