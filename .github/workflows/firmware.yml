@@ -79,6 +79,7 @@ jobs:
         run: |
           cc -O2 -Wall -I. -o tests/sec_check tests/sec_check.c npl_sec.c && tests/sec_check selftest
           cc -O2 -Wall -I. -o tests/ota_check tests/ota_check.c npl_ota.c npl_sec.c && tests/ota_check selftest
+          cc -O2 -Wall -Ilink -o tests/chan_check tests/chan_check.c chan.c && tests/chan_check
 
       # The games' link pages fetch firmware/ from here when they build: keep it current on main, after the
       # tests pass, only if the firmware changed, and never over a newer run's (sources changed since this commit).

@@ -209,18 +209,31 @@ static void one_draw(void)
 
 /* ------------------------------------------------------------------ the exchange under LINK TEST, STRESS TEST and the scope's link view */
 #define PKT 24
+#define ST_DONE 8                                      /* x_stage once the stress test is over: its result stays */
 #define ST_FORCED 7                                    /* the stress test's stage that drops the link on purpose */
 static bool host = TRUE;
 static u32 x_sent, x_got, x_wrong, x_expect, x_bytes0, x_speed; static u8 x_tick, x_stage, x_peer; static bool x_first, x_bye, x_up;
+/* Over Wi-Fi a message from the test before can still be on its way when the next one starts (the other adapter keeps it).
+ * So every run has a number: b[6] mine, b[7] the one I've heard from you; a message that doesn't carry my own number
+ * back isn't for this run, and only tells me yours. */
+static u8 x_id, x_yours, x_from; static bool x_again, x_anew, x_runs;   /* the other one came back with a new run (and for the stress test to see); it's at the stress test too */
 static u8 x_chk; static u32 x_back;                 /* reconnects, up to the other one saying goodbye */
 static void x_begin(u8 stage)
 {
     link_stop(&lk); port_pull(0);
     blocked = port_device();
+    x_id = (u8)(x_id + 1 + (getSubTick() & 0x3F)); if (!x_id) x_id = 1;
+    x_yours = x_from = 0; x_again = x_anew = x_runs = FALSE;
     x_back = x_sent = x_got = x_wrong = x_expect = x_bytes0 = x_speed = 0; x_tick = 0; x_first = TRUE; x_bye = x_up = FALSE; x_stage = stage; x_peer = 0;
     lk.frames_bad = lk.resyncs = lk.bytes = lk.moves = 0;
     ld_clear();
     if (!blocked) link_start(&lk, host);
+}
+static void x_packet(u8 *b, u8 kind)
+{
+    b[0] = (u8)(x_sent >> 24); b[1] = (u8)(x_sent >> 16); b[2] = (u8)(x_sent >> 8); b[3] = (u8)x_sent; b[4] = x_stage; b[5] = kind;
+    b[6] = x_id; b[7] = x_yours;
+    for (u8 i = 8; i < PKT; i++) b[i] = (u8)(x_sent * 31 + i * 7);
 }
 static void x_frame(void)
 {
@@ -237,19 +250,24 @@ static void x_frame(void)
         while ((n = link_recv(&lk, b)) >= 0) {
             const u32 k = (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3];
             bool ok = n == PKT && (b[5] == 0x5A || b[5] == 0x5B);
-            for (u8 i = 6; ok && i < PKT; i++) ok = b[i] == (u8)(k * 31 + i * 7);
+            for (u8 i = 8; ok && i < PKT; i++) ok = b[i] == (u8)(k * 31 + i * 7);
+            if (ok) { x_yours = b[6]; if (b[7] != x_id) continue; if (x_from != b[6]) { if (x_from) x_again = TRUE; x_from = b[6]; x_first = TRUE; x_runs = FALSE; } }
             /* a message on its way when the link is cut on purpose (the stress test's last stage) is allowed to go missing */
             const bool forced = (x_stage != 0xFF && x_stage >= ST_FORCED) || (ok && b[4] != 0xFF && b[4] >= ST_FORCED);
             if (!ok || (!x_first && !forced && k != x_expect)) x_wrong++;
             x_first = FALSE; x_expect = k + 1; x_got++;
-            if (ok) { x_peer = b[4]; if (b[5] == 0x5B && !x_bye) { x_bye = TRUE; ld_keep(0, &lk); } }
+            if (ok) { x_peer = b[4]; if (x_peer < ST_DONE) x_runs = TRUE; if (b[5] == 0x5B && !x_bye) { x_bye = TRUE; if (!ld.off) ld_keep(0, &lk); } }
         }
         if (link_can_send(&lk)) {
-            b[0] = (u8)(x_sent >> 24); b[1] = (u8)(x_sent >> 16); b[2] = (u8)(x_sent >> 8); b[3] = (u8)x_sent; b[4] = x_stage; b[5] = 0x5A;
-            for (u8 i = 6; i < PKT; i++) b[i] = (u8)(x_sent * 31 + i * 7);
+            x_packet(b, 0x5A);
             if (link_send(&lk, b, PKT)) x_sent++;
         }
     }
+    if (x_again && x_stage != ST_DONE) {                  /* the count starts afresh for its new run */
+        x_anew = TRUE;
+        x_got = x_wrong = 0; x_bye = FALSE; ld_clear(); lk.frames_bad = lk.resyncs = 0;
+    }
+    x_again = FALSE;
     if (!x_bye) x_back = lk.resyncs;
     if (++x_tick >= hz()) { x_tick = 0; x_speed = lk.bytes - x_bytes0; x_bytes0 = lk.bytes; }
 }
@@ -265,8 +283,7 @@ static void x_leave(u8 kind)
             link_frame(&lk);
             u8 r[LINK_MAX]; while (link_recv(&lk, r) >= 0) ;
             if (!said && link_can_send(&lk)) {
-                b[0] = (u8)(x_sent >> 24); b[1] = (u8)(x_sent >> 16); b[2] = (u8)(x_sent >> 8); b[3] = (u8)x_sent; b[4] = x_stage; b[5] = 0x5B;
-                for (u8 i = 6; i < PKT; i++) b[i] = (u8)(x_sent * 31 + i * 7);
+                x_packet(b, 0x5B);
                 said = link_send(&lk, b, PKT);
             } else if (said && (!lk.out_wait || ++after > 6)) break;
             port_vblank();
@@ -301,7 +318,7 @@ static const stage_t ST[] = {
     { "+100% WORK",   20, 1, 1, 100,  0 }, { "+200% WORK",   20, 1, 1, 200,  0 }, { "+400% WORK",   20, 1, 1, 400,  0 },
     { "LONG PAUSES",  15, 1, 0,   0, 12 }, { "FORCED DROPS", 30, 0, 0,   0, 50 },
 };
-#define ST_N 8
+#define ST_N ST_DONE
 static struct { u16 load, gap, drops; bool done; } sr[ST_N];
 static u8 sst; static bool srun, sdone; static u32 st_t0, st_stopped; static u16 st_drop0; static volatile u32 burnt;
 static void stage_begin(u8 n) { sst = n; x_stage = n; st_t0 = st_stopped = vtimer; st_drop0 = ld.ndrop; ld_stage(n); if (!ST[n].sound) snd_off(); }
@@ -340,9 +357,10 @@ static void stress_leave(void) { x_leave(2); snd_off(); busy_screen(FALSE); }
 static void stress_frame(void)
 {
     x_frame();
-    if (!srun && !sdone && x_up) { srun = TRUE; stage_begin(0); }
+    if (x_anew) { x_anew = FALSE; show(S_STRESS); memset(sr, 0, sizeof sr); srun = FALSE; sst = 0; x_stage = 0; snd_off(); }
+    if (!srun && !sdone && x_up && x_runs) { srun = TRUE; stage_begin(0); }
     if (!srun) { busy_screen(FALSE); return; }
-    if (!sdone && !host && x_peer > sst && x_peer != 0xFF) {
+    if (!sdone && !host && x_runs && x_peer > sst && x_peer != 0xFF) {
         stage_end();
         if (x_peer >= ST_N) sdone = TRUE; else stage_begin(x_peer);
     }

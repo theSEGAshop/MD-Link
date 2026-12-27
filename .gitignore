@@ -3,3 +3,4 @@ build-picow/
 tests/sec_check
 tests/ota_check
 testrom/out/
+tests/chan_check

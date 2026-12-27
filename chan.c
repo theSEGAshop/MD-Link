@@ -88,6 +88,9 @@ static void received(chan_t *c, uint16_t seq, const uint8_t *p, uint16_t n)
     c->ack_due = true;                                 /* every packet is answered (an old one: our ack was lost) */
     if (d == 0) {
         if (!deliver(c, p, n)) return;
+        /* it may also be waiting among the early ones (the bridge was full when its turn came): left there, it would be
+           handed over again in place of the packet CH_WIN later */
+        c->ooo_has[seq % CH_WIN] = false;
         c->rx_next++;
         for (;;) {                                     /* anything that came early and is next now */
             const uint8_t i = (uint8_t)(c->rx_next % CH_WIN);
