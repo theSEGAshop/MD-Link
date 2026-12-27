@@ -35,6 +35,8 @@ repository, and the same file works for every game. The settings-free firmware i
 | `npl_sec.c/.h` | the security: SHA-256 and HMAC, the page's sealed control messages, the adapter's answer, signed room messages |
 | `npl_ota.c/.h` | firmware updates over Wi-Fi, the adapter's side |
 | `firmware/` | the built firmware, kept current by GitHub on every push to main |
+| `linetest.c/.h` | LINE TEST: answers the console on each of the six wires by itself |
+| `testrom/` | MD-Link Adapter Test Software, a Mega Drive ROM (`md-link-test.bin`); see Testing an adapter |
 | `tests/` | `sec_check.c` and `ota_check.c`, the adapter's own tests (`selftest`) |
 | `tools/install.sh` | copies the adapter's code into a game's folder for its builds (below) |
 | `wiring/` | the wiring diagram |
@@ -170,6 +172,24 @@ The USB serial port (115200) logs every stage: Wi-Fi, the message server (`MQTT 
 the other adapter and its console, whether this adapter is connected to its console (`armed`, link `BEACON` ->
 `READY` -> `QUIET` -> `RUN`), frames checked good/bad and the link packets sent to / received from the other
 adapter, with a `HINT:` when it is stuck.
+
+## Testing an adapter
+
+`testrom/md-link-test.bin` is MD-Link Adapter Test Software, a Mega Drive ROM with its own version number. The link
+page has it to download. Put it on a flash cart and plug the adapter into port 2:
+
+- LINE TEST tries the six wires one at a time and says which is broken, loose, swapped, stuck low or touching another,
+  with its hole, level shifter pin and Pico pin. The plug is drawn looking into the holes. UP / DOWN keeps testing one
+  wire, with a tick for each contact, so the lead can be bent along its length to find a break.
+- LINK TEST and STRESS TEST need two consoles, one HOST and one JOIN, over two adapters or a link cable.
+- OSCILLOSCOPE draws the wires live, as high or low (it can't measure volts).
+- LAST REPORT says what the last link or stress test found.
+
+LINE TEST needs the adapter's `linetest.c` (firmware from 27 December 2026 on). With older firmware every wire says NO
+ANSWER. How it works: the console pulls one line low twice for about 33 ms, and the adapter answers on the same line,
+for 60 ms x (line number + 1), so a swapped wire gives itself away by the length of its answer.
+
+To build it: SGDK 2.11, then `GDK=/path/to/sgdk sh testrom/build.sh`.
 
 ## The browser page
 
