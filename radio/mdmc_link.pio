@@ -1,6 +1,6 @@
 ;
 ; mdmc_link.pio - the Mega Drive Media Centre link on the Neo-Pool-MD adapter (TSS Studios).
-; The Doom demo's md_link.pio (proven on real hardware), with a 16-nibble command and a variable-length answer.
+; The MD-Link bus (proven on real hardware), with a 16-nibble command and a variable-length answer.
 ;
 ; Pins (Neo-Pool-MD wiring, BSS138 shifter):
 ;   GP2..GP5  <-> console pins 1..4 (D0..D3)   data nibble

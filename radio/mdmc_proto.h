@@ -5,7 +5,7 @@
  *
  * Wiring and line rules are the Neo-Pool-MD adapter's (adapter/README.md): D0-D3 the data bus, TR the
  * console's strobe (Pico GP6), TH the adapter's strobe (Pico GP7). The Mega Drive is always the master and
- * every move on the bus is clocked by it, exactly as in the Doom demo's link (neo-pool-md-doom):
+ * every move on the bus is clocked by it:
  *
  *  1. COMMAND  MD -> Pico, 16 nibbles (8 bytes), high nibble first, full handshake per nibble:
  *              MD puts the nibble on D0-D3 (TR high), pulls TR low; the Pico samples and pulls TH low;
