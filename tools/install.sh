@@ -5,7 +5,7 @@ set -e
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 DEST=${1:?usage: install.sh DEST}
 mkdir -p "$DEST"
-for f in bridge.c bridge.h chan.c chan.h npl_sec.c npl_sec.h npl_ota.c npl_ota.h linetest.c linetest.h npsm.c npsm.h npsm_proto.h; do
+for f in bridge.c bridge.h chan.c chan.h npl_sec.c npl_sec.h npl_ota.c npl_ota.h linetest.c linetest.h npsm.c npsm.h npsm_proto.h lsn.c lsn.h; do
   cp "$SRC/$f" "$DEST/$f"
 done
 for d in link pico radio wiring firmware; do

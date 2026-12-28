@@ -33,6 +33,7 @@
  * on a PWM pin; the Pico's own LED hangs off the Wi-Fi chip and can only be on or off), and it plays three quick
  * fades when the page's secure pairing has reached this adapter. Every stage is also logged on the USB serial port. */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
 #include "pico/stdlib.h"
@@ -119,6 +120,81 @@ static int ring_get(ring_t *q, uint8_t *f)
     __dmb();
     q->r++;
     return n;
+}
+
+/* ---------------- lockstep games (../lsn.h): datagrams between the cores, sent and received on core 0 ---------------- */
+#include "../lsn.h"
+#include "lwip/udp.h"
+#define LQ 16
+typedef struct { uint8_t d[LQ][LSN_DGRAM]; bool bc[LQ]; volatile uint32_t w, r; } lq_t;
+static lq_t lq_out, lq_in;              /* core 1 -> 0, core 0 -> 1 */
+static volatile bool lock_mode;
+static struct udp_pcb *lpcb;
+static ip_addr_t lpeer; static bool lpeer_has;
+static bool __not_in_flash_func(lq_put)(lq_t *q, const uint8_t *d, bool bc)
+{
+    if (q->w - q->r >= LQ) return false;               /* never waits: the next datagram says it all again */
+    const uint32_t i = q->w % LQ;
+    for (int k = 0; k < LSN_DGRAM; k++) q->d[i][k] = d[k];
+    q->bc[i] = bc; __dmb(); q->w++;
+    return true;
+}
+static bool __not_in_flash_func(lock_send)(const uint8_t *d, uint16_t n, bool bc) { (void)n; return lq_put(&lq_out, d, bc); }
+static int lock_recv(uint8_t *d)
+{
+    if (lq_in.w == lq_in.r) return -1;
+    __dmb();
+    memcpy(d, lq_in.d[lq_in.r % LQ], LSN_DGRAM);
+    __dmb(); lq_in.r++;
+    return LSN_DGRAM;
+}
+static void lock_udp_in(void *arg, struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *from, u16_t port)
+{
+    (void)arg; (void)pcb; (void)port;
+    uint8_t d[LSN_DGRAM];
+    if (p->tot_len == LSN_DGRAM && !ip_addr_cmp(from, netif_ip_addr4(netif_default)) && pbuf_copy_partial(p, d, LSN_DGRAM, 0) == LSN_DGRAM
+        && !memcmp(d, "MDL1", 4)) {
+        if (!lpeer_has) { lpeer = *from; lpeer_has = true; printf("LOCKSTEP: the other adapter is at %s\n", ipaddr_ntoa(from)); }
+        if (ip_addr_cmp(from, &lpeer)) lq_put(&lq_in, d, false);
+    }
+    pbuf_free(p);
+}
+static void lock_net(bool wifi)                        /* core 0, every pass of its loop */
+{
+    static bool was; static uint32_t said, o0, i0;
+    if (!lock_mode || !wifi) {
+        if (lpcb) { udp_remove(lpcb); lpcb = NULL; }
+        lpeer_has = false; was = false;
+        return;
+    }
+    if (!was) {
+        was = true; lpeer_has = false;
+        lpcb = udp_new();
+        if (lpcb) { ip_set_option(lpcb, SOF_BROADCAST); lpcb->tos = 0xB8; udp_bind(lpcb, IP_ANY_TYPE, LSN_PORT); udp_recv(lpcb, lock_udp_in, NULL); }
+        printf("LOCKSTEP: looking for the other adapter on this network (UDP %d)\n", LSN_PORT);
+    }
+    while (lpcb && lq_out.w != lq_out.r) {
+        __dmb();
+        const uint32_t i = lq_out.r % LQ;
+        struct pbuf *p = pbuf_alloc(PBUF_TRANSPORT, LSN_DGRAM, PBUF_RAM);
+        if (p) {
+            memcpy(p->payload, lq_out.d[i], LSN_DGRAM);
+            if (lq_out.bc[i] || !lpeer_has) {
+                lpeer_has = lq_out.bc[i] ? false : lpeer_has;    /* core 1 has lost it: look again */
+                udp_sendto(lpcb, p, IP_ADDR_BROADCAST, LSN_PORT);
+            } else udp_sendto(lpcb, p, &lpeer, LSN_PORT);
+            pbuf_free(p);
+        }
+        __dmb(); lq_out.r++;
+    }
+    const uint32_t ms = to_ms_since_boot(get_absolute_time());
+    if (ms - said > 2000) {
+        said = ms;
+        printf("LOCKSTEP: peer %d console %d  round trip %lu us  out %lu in %lu (2 s)  missed %lu  commands %lu bad %lu cut short %lu  epoch %u\n",
+               lsn.peer, lsn.pctrl_has, (unsigned long)lsn.rtt_us, (unsigned long)(lsn.out - o0), (unsigned long)(lsn.in - i0),
+               (unsigned long)lsn.missed, (unsigned long)lsn.commands, (unsigned long)lsn.bad, (unsigned long)lsn.resyncs, lsn.epoch);
+        o0 = lsn.out; i0 = lsn.in;
+    }
 }
 
 /* ---------------- core 1: the console and the channel ---------------- */
@@ -212,6 +288,7 @@ static bool line_test(void)
     return lnt.active;
 }
 
+static uint32_t lock_id(void);          /* this adapter's id as a number (the settings are further down) */
 static void core1_main(void)
 {
     flash_safe_execute_core_init();                    /* core 0 may pause this core for a moment to write the flash */
@@ -226,7 +303,13 @@ static void core1_main(void)
         bridge_service(&br, 64);
         /* the Mega Drive Media Centre says hello on the same lines while the Neo-Pool link isn't in use */
         if (!br.armed && radio_sniff()) {
-            if (radio_sniff_game) {
+            if (radio_sniff_lock) {
+                printf("LOCKSTEP: a lockstep game is on the console (build %s)\n", FW_BUILD);
+                lq_in.r = lq_in.w; lock_mode = true;
+                lsn_core1(core1_chan, lock_id(), lock_send, lock_recv, &led_state);
+                lock_mode = false;
+                printf("LOCKSTEP: the console has gone quiet: back to the Neo-Pool link\n");
+            } else if (radio_sniff_game) {
                 printf("NPSM: Neo-Pool SMS (Master System) is on the console: its game link (build %s)\n", FW_BUILD);
                 npsm_core1(core1_chan, bridge_out, br.relay_up, &led_state);
                 printf("NPSM: the console has gone quiet: back to the Neo-Pool link\n");
@@ -249,6 +332,8 @@ static void core1_main(void)
 /* ---------------- core 0: Wi-Fi and the message server ---------------- */
 static npl_config_t cfg_ram;           /* read out of the flash's last sector at power-on */
 static const npl_config_t *cfg = &cfg_ram;
+
+static uint32_t lock_id(void) { const uint32_t v = (uint32_t)strtoul(cfg->id, NULL, 16); return v ? v : 1; }
 
 static bool config_ok(void)
 {
@@ -951,6 +1036,7 @@ int main(void)
             pend_n = -1;
             while (ring_get(&to_net, f) >= 0) {}       /* nowhere to send them */
         }
+        lock_net(wifi);
         led_frame(wifi);
         radio_net_poll(to_ms_since_boot(get_absolute_time()));
         usb_command();
@@ -967,6 +1053,6 @@ int main(void)
             for (;;) tight_loop_contents();
         }
 #endif
-        sleep_ms(1);
+        if (!lock_mode) sleep_ms(1);                   /* lockstep: straight round again, every fraction of a ms counts */
     }
 }

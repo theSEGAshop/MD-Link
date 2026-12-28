@@ -35,4 +35,6 @@ void radio_net_poll(uint32_t now_ms);    /* every pass of core 0's loop */
 bool radio_wifi_up(void);                /* core 0 has the Wi-Fi (radio_net.c) */
 void radio_state_from_core0(void);       /* sets rlk.state from what radio_net_wifi said (core 1 calls it) */
 
+extern volatile bool radio_sniff_lock;
+void lsn_core1(void (*idle)(void), uint32_t id, bool (*send)(const uint8_t *, uint16_t, bool), int (*recv)(uint8_t *), volatile uint8_t *led);
 #endif

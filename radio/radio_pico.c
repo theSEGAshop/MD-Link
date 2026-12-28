@@ -19,6 +19,7 @@
 #include "radio_pico.h"
 #include "radio_link.h"
 #include "../npsm.h"
+#include "../lsn.h"
 extern void (*bridge_tap_in)(const uint8_t *f, uint16_t n);   /* bridge.c (its header clashes with our link_start) */
 extern void (*bridge_tap_up)(bool up);
 #if MDMC_HAS_RADIO
@@ -26,9 +27,11 @@ extern void (*bridge_tap_up)(bool up);
 #endif
 #include "mdmc_link.pio.h"
 #include "msmc_link.pio.h"
+#include "mdls_link.pio.h"
 
 volatile bool radio_mode;
 static bool sms;                       /* this session is a Master System's (MSMC) */
+volatile bool radio_sniff_lock;        /* ...or a lockstep game (MDLS, ../lsn.h) */
 volatile bool radio_sniff_game;        /* the last sniff found Neo-Pool SMS (NPSM), not MSMC */
 static uint16_t (*handler)(const uint8_t cmd[8], uint8_t *out, uint32_t now_ms);   /* rlk_command or npsm_command */
 volatile uint32_t radio_sessions, radio_link_resets;
@@ -59,7 +62,10 @@ static inline bool th_high(void) { return gpio_get(RADIO_PIN_TH); }
 bool radio_sniff(void)
 {
     static const uint8_t want[8] = { 0x4, 0xD, 0x4, 0x4, 0x4, 0xD, 0x4, 0x3 };   /* "MDMC", high nibble first */
+    static const uint8_t lock[8] = { 0x4, 0xD, 0x4, 0x4, 0x4, 0xC, 0x5, 0x3 };   /* "MDLS" */
+    bool ls = false;
     if (tr_high()) return false;
+    radio_sniff_lock = false;
     busy_wait_us(2);                                   /* a real strobe stays low */
     if (tr_high()) goto fail;
     busy_wait_us(1);
@@ -86,12 +92,13 @@ bool radio_sniff(void)
             if (tr_high()) goto fail;
             busy_wait_us(1);
         }
-        if (bus() != want[i]) goto fail;
+        if (i == 5 && bus() == lock[5]) ls = true;
+        if (bus() != (ls ? lock : want)[i]) goto fail;
         th_low(true);
         if (!wait_tr(true, 5000)) goto fail;
         th_low(false);
     }
-    sms = false; radio_sniff_game = false;
+    sms = false; radio_sniff_game = false; radio_sniff_lock = ls;
     return true;
 fail:
     th_low(false);
@@ -134,7 +141,8 @@ static void sm_restart(void)
     pio_sm_set_enabled(lpio, lsm, true);
 }
 
-static const pio_program_t *link_prog(void) { return sms ? &msmc_link_program : &mdmc_link_program; }
+static bool lock;                                      /* a lockstep game: mdls_link, with its longer noise guard */
+static const pio_program_t *link_prog(void) { return sms ? &msmc_link_program : lock ? &mdls_link_program : &mdmc_link_program; }
 
 static bool link_start(void)
 {
@@ -149,7 +157,7 @@ static bool link_start(void)
         c = msmc_link_config(loff, RADIO_PIN_D0, RADIO_PIN_TH);
     } else {
         pio_gpio_init(lpio, RADIO_PIN_TH);
-        c = mdmc_link_config(loff, RADIO_PIN_D0, RADIO_PIN_TH);
+        c = lock ? mdls_link_config(loff, RADIO_PIN_D0, RADIO_PIN_TR, RADIO_PIN_TH) : mdmc_link_config(loff, RADIO_PIN_D0, RADIO_PIN_TH);
     }
     pio_sm_init(lpio, lsm, loff, &c);
     ldma = dma_claim_unused_channel(true);
@@ -298,4 +306,65 @@ void npsm_core1(void (*idle)(void), bool (*relay_send)(void *, const uint8_t *, 
     }
     bridge_tap_in = 0; bridge_tap_up = 0;
     link_stop();
+}
+
+/* ---------------------------------------------------------------- lockstep games (../lsn.c) */
+static uint16_t __not_in_flash_func(lock_command)(const uint8_t cmd[8], uint8_t *out, uint32_t now_ms)
+{
+    (void)now_ms;
+    return lsn_command(cmd, out, time_us_32());
+}
+
+/* Back in step fast: the console never holds TR high for more than ~100 us inside an exchange, and leaves 10
+ * lines (~640 us) or more between exchanges, so TR high for 300 us means the next edge starts a command. Restarting the
+ * state machine in every such gap means a miscounted exchange can't spoil the next one. */
+#define LOCK_GAP_US 300
+static void __not_in_flash_func(lock_watch)(void)
+{
+    if (!gpio_get(RADIO_PIN_TR)) { tr_low_us = time_us_32(); resynced = false; return; }
+    if (resynced || time_us_32() - tr_low_us < LOCK_GAP_US) return;
+    const uint32_t save = save_and_disable_interrupts();
+    if (gpio_get(RADIO_PIN_TR)) {
+        if (dma_channel_hw_addr((uint)ldma)->transfer_count || pio_sm_get_pc(lpio, lsm) > loff + 3) lsn.resyncs++;
+        dma_channel_abort((uint)ldma);
+        sm_restart();
+        resynced = true;
+    }
+    restore_interrupts(save);
+}
+
+void lsn_core1(void (*idle)(void), uint32_t id, bool (*send)(const uint8_t *, uint16_t, bool), int (*recv)(uint8_t *), volatile uint8_t *led)
+{
+    handler = lock_command;
+    lsn_init(id, send);
+    lsn.wifi = radio_wifi_up();
+    for (uint32_t t0 = time_us_32(), hi = time_us_32(); time_us_32() - t0 < 1000000;) {   /* as radio_core1 */
+        if (!gpio_get(RADIO_PIN_TR)) hi = time_us_32();
+        else if (time_us_32() - hi > 20000) break;
+    }
+    lock = true;
+    if (!link_start()) { lock = false; return; }
+    tr_low_us = time_us_32(); resynced = false;
+    lsn.last_cmd_us = time_us_32();
+    for (;;) {
+        uint8_t d[LSN_DGRAM];
+        lock_watch();
+        if (idle) idle();
+        for (int n; (n = recv(d)) >= 0;) {
+            const uint32_t save = save_and_disable_interrupts();   /* the link interrupt uses the same state */
+            lsn_in(d, (uint16_t)n, time_us_32());
+            restore_interrupts(save);
+        }
+        lock_watch();
+        const uint32_t save = save_and_disable_interrupts();
+        lsn.wifi = radio_wifi_up();
+        lsn_tick(time_us_32());
+        const uint32_t quiet = time_us_32() - lsn.last_cmd_us;
+        restore_interrupts(save);
+        if (led) *led = !lsn.peer ? 1 : lsn.pctrl_has ? 3 : 2;
+        if (quiet > LSN_IDLE_MS * 1000u) break;
+        tight_loop_contents();
+    }
+    link_stop();
+    lock = false;
 }

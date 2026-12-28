@@ -23,6 +23,7 @@ add_executable(npl_adapter
     ../bridge.c
     ../linetest.c
     ../npsm.c
+    ../lsn.c
     ../chan.c
     ../npl_sec.c
     ../npl_ota.c
@@ -41,6 +42,7 @@ if (PICO_BOARD STREQUAL "pico2_w")
 endif()
 pico_generate_pio_header(npl_adapter ${CMAKE_CURRENT_LIST_DIR}/../radio/mdmc_link.pio)
 pico_generate_pio_header(npl_adapter ${CMAKE_CURRENT_LIST_DIR}/../radio/msmc_link.pio)
+pico_generate_pio_header(npl_adapter ${CMAKE_CURRENT_LIST_DIR}/../radio/mdls_link.pio)
 target_include_directories(npl_adapter PRIVATE ${CMAKE_CURRENT_LIST_DIR} ${CMAKE_CURRENT_LIST_DIR}/.. ${CMAKE_CURRENT_LIST_DIR}/../radio)
 target_link_libraries(npl_adapter
     pico_stdlib
