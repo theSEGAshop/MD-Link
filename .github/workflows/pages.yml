@@ -1,0 +1,39 @@
+# The MD-Link ROM Patcher (patcher/) on GitHub Pages: https://thesegashop.github.io/MD-Link/
+# Once, in the repository's Settings > Pages: set Source to "GitHub Actions".
+name: Patcher page
+on:
+  push:
+    branches: [main]
+    paths: ['patcher/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  page:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.go.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every ready game has its recipe, and there are no Wi-Fi settings in the firmware
+        run: |
+          python3 - <<'PY'
+          import json, os, struct
+          g = json.load(open('patcher/games.json')); r = [v['recipe'] for x in g['games'] for v in x['versions'] if v.get('recipe')]
+          assert r and all(os.path.isfile('patcher/' + x) for x in r), 'a recipe is missing'
+          for n, top in (('npl_adapter.uf2', 0x10400000), ('npl_adapter_picow.uf2', 0x10200000)):
+              d = open('patcher/adapter/' + n, 'rb').read()
+              assert not any(top - 4096 <= struct.unpack('<I', d[i + 12:i + 16])[0] < top for i in range(0, len(d), 512)), n + ': settings in it'
+          print(len(r), 'recipes')
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: patcher }
+      - id: go
+        uses: actions/deploy-pages@v4

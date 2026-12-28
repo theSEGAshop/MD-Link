@@ -24,6 +24,7 @@ add_executable(npl_adapter
     ../linetest.c
     ../npsm.c
     ../lsn.c
+    ../p2p.c
     ../chan.c
     ../npl_sec.c
     ../npl_ota.c
@@ -51,6 +52,7 @@ target_link_libraries(npl_adapter
     pico_bootrom
     pico_flash
     pico_rand
+    pico_unique_id
     hardware_flash
     pico_multicore
     hardware_pwm

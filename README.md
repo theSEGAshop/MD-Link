@@ -10,6 +10,7 @@ to it and switches by itself.
 | Neo-Pool SMS (Master System) | PLAY ONLINE (`npsm.c`) | [Neo-Pool-MS](https://github.com/theSEGAshop/Neo-Pool-MS) |
 | MDMC - Mega Drive Media Centre | internet radio (Shoutcast/Icecast) and RSS feeds (`radio/`) | [MDMC](https://github.com/theSEGAshop/MDMC) |
 | MSMC - Master System Media Centre | internet radio (`radio/`) | [MSMC](https://github.com/theSEGAshop/MSMC) |
+| Your own Mega Drive games | two consoles in one game, at home or over the internet: patched by the [MD-Link ROM Patcher](https://thesegashop.github.io/MD-Link/) (`lsn.c`, `p2p.c`) | [patcher/](patcher) |
 
 **This is the only place the adapter's code lives.** Every game above takes its firmware and adapter code from
 here when it builds; change the adapter here, never in a game's repository.

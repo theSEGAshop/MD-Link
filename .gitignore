@@ -4,3 +4,4 @@ tests/sec_check
 tests/ota_check
 testrom/out/
 tests/chan_check
+tests/p2p_check

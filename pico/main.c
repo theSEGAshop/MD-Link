@@ -45,6 +45,7 @@
 #include "pico/bootrom.h"
 #include "pico/flash.h"
 #include "pico/rand.h"
+#include "pico/unique_id.h"
 #include "hardware/flash.h"
 #include "hardware/watchdog.h"
 #if PICO_RP2350
@@ -125,6 +126,7 @@ static int ring_get(ring_t *q, uint8_t *f)
 /* ---------------- lockstep games (../lsn.h): datagrams between the cores, sent and received on core 0 ---------------- */
 #include "../lsn.h"
 #include "lwip/udp.h"
+#include "../p2p.h"
 #define LQ 16
 typedef struct { uint8_t d[LQ][LSN_DGRAM]; bool bc[LQ]; volatile uint32_t w, r; } lq_t;
 static lq_t lq_out, lq_in;              /* core 1 -> 0, core 0 -> 1 */
@@ -148,22 +150,86 @@ static int lock_recv(uint8_t *d)
     __dmb(); lq_in.r++;
     return LSN_DGRAM;
 }
+/* Two ways to the other adapter: on this network (found by broadcast, as it always was), or, if the page has paired us,
+ * straight across the internet (../p2p.h). Core 1 takes the first adapter it hears by either; both ways carry the same
+ * datagrams, so it doesn't matter if the two adapters use a different one for a moment. */
+static p2p_t p2p;
+static uint8_t p2p_key[SEC_ROOM_KEY];                  /* the pairing it was started for */
+static uint32_t now_ms(void) { return to_ms_since_boot(get_absolute_time()); }
 static void lock_udp_in(void *arg, struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *from, u16_t port)
 {
-    (void)arg; (void)pcb; (void)port;
-    uint8_t d[LSN_DGRAM];
-    if (p->tot_len == LSN_DGRAM && !ip_addr_cmp(from, netif_ip_addr4(netif_default)) && pbuf_copy_partial(p, d, LSN_DGRAM, 0) == LSN_DGRAM
-        && !memcmp(d, "MDL1", 4)) {
-        if (!lpeer_has) { lpeer = *from; lpeer_has = true; printf("LOCKSTEP: the other adapter is at %s\n", ipaddr_ntoa(from)); }
-        if (ip_addr_cmp(from, &lpeer)) lq_put(&lq_in, d, false);
+    (void)arg; (void)pcb;
+    uint8_t d[160], o[P2P_DATA];
+    const uint16_t n = p->tot_len;
+    if (n <= sizeof d && !ip_addr_cmp(from, netif_ip_addr4(netif_default)) && pbuf_copy_partial(p, d, n, 0) == n) {
+        if (n == LSN_DGRAM && !memcmp(d, "MDL1", 4)) {
+            /* unsigned: only from this network, and only from the adapter core 1 is playing with (or any, while it looks) */
+            const uint32_t id = (uint32_t)d[4] << 24 | (uint32_t)d[5] << 16 | (uint32_t)d[6] << 8 | d[7];
+            if (ip4_addr_netcmp(ip_2_ip4(from), netif_ip4_addr(netif_default), netif_ip4_netmask(netif_default)) && id != lsn.id
+                && (!lsn.peer || id == lsn.peer_id)) {
+                if (!lpeer_has) { lpeer = *from; lpeer_has = true; printf("LOCKSTEP: the other adapter is on this network\n"); }
+                if (ip_addr_cmp(from, &lpeer)) lq_put(&lq_in, d, false);
+            }
+        } else if (p2p_udp_in(&p2p, (p2p_addr_t){ lwip_ntohl(ip4_addr_get_u32(ip_2_ip4(from))), port }, d, n, o, now_ms()) == LSN_DGRAM
+                   && !memcmp(o, "MDL1", 4)) lq_put(&lq_in, o, false);
     }
     pbuf_free(p);
 }
+static void lock_udp_out(const ip_addr_t *to, uint16_t port, const uint8_t *d, uint16_t n)
+{
+    struct pbuf *p = pbuf_alloc(PBUF_TRANSPORT, n, PBUF_RAM);
+    if (!p) return;
+    memcpy(p->payload, d, n);
+    udp_sendto(lpcb, p, to, port);
+    pbuf_free(p);
+}
+
+/* the internet way: only for a console that's in a lockstep game and an adapter the page has paired */
+static const struct { const char *name; uint16_t port; } stun_srv[P2P_STUN] = { { "stun.l.google.com", 19302 }, { "stun.cloudflare.com", 3478 } };
+static uint32_t stun_dns_at; static bool stun_dns_sent;
+static bool p2p_room_out(void *ctx, const uint8_t *m, uint16_t n);   /* (needs the message server's things, below) */
+static bool p2p_paired(uint8_t key[SEC_ROOM_KEY]);
+static const char *own_id(void);
+static void p2p_udp_out(void *ctx, p2p_addr_t to, const uint8_t *d, uint16_t n)
+{
+    (void)ctx;
+    ip_addr_t a; ip_addr_set_ip4_u32(&a, lwip_htonl(to.ip));
+    if (lpcb) lock_udp_out(&a, to.port, d, n);
+}
+static void on_stun_dns(const char *name, const ip_addr_t *ip, void *arg)
+{
+    const int i = (int)(intptr_t)arg;
+    (void)name;
+    if (ip) p2p.stun[i] = (p2p_addr_t){ lwip_ntohl(ip4_addr_get_u32(ip_2_ip4(ip))), stun_srv[i].port };
+}
+static void net_way(uint32_t ms)
+{
+    uint8_t k[SEC_ROOM_KEY];
+    if (!p2p_paired(k)) { if (p2p.on) { p2p_stop(&p2p); printf("INTERNET: not paired any more\n"); } return; }
+    if (!stun_dns_sent || (ms - stun_dns_at > 5000 && (!p2p.stun[0].ip || !p2p.stun[1].ip))) {
+        stun_dns_sent = true; stun_dns_at = ms;
+        for (int i = 0; i < P2P_STUN; i++) {
+            ip_addr_t a;
+            if (!p2p.stun[i].ip && dns_gethostbyname(stun_srv[i].name, &a, on_stun_dns, (void *)(intptr_t)i) == ERR_OK) on_stun_dns("", &a, (void *)(intptr_t)i);
+        }
+    }
+    if (!p2p.on || !sec_equal(k, p2p_key, sizeof k)) {
+        uint8_t rnd[32];
+        for (int i = 0; i < 32; i += 4) { const uint32_t v = get_rand_32(); memcpy(&rnd[i], &v, 4); }
+        memcpy(p2p_key, k, sizeof k);
+        p2p.udp = p2p_udp_out; p2p.room = p2p_room_out;
+        p2p_start(&p2p, k, own_id(), rnd, (p2p_addr_t){ lwip_ntohl(ip4_addr_get_u32(netif_ip4_addr(netif_default))), LSN_PORT }, ms);
+        printf("INTERNET: paired: looking for the other adapter across the internet as well\n");
+    }
+    p2p_tick(&p2p, ms);
+}
+
 static void lock_net(bool wifi)                        /* core 0, every pass of its loop */
 {
     static bool was; static uint32_t said, o0, i0;
     if (!lock_mode || !wifi) {
         if (lpcb) { udp_remove(lpcb); lpcb = NULL; }
+        if (p2p.on) p2p_stop(&p2p);
         lpeer_has = false; was = false;
         return;
     }
@@ -173,26 +239,26 @@ static void lock_net(bool wifi)                        /* core 0, every pass of 
         if (lpcb) { ip_set_option(lpcb, SOF_BROADCAST); lpcb->tos = 0xB8; udp_bind(lpcb, IP_ANY_TYPE, LSN_PORT); udp_recv(lpcb, lock_udp_in, NULL); }
         printf("LOCKSTEP: looking for the other adapter on this network (UDP %d)\n", LSN_PORT);
     }
-    while (lpcb && lq_out.w != lq_out.r) {
+    if (!lpcb) { lq_out.r = lq_out.w; return; }
+    while (lq_out.w != lq_out.r) {
         __dmb();
         const uint32_t i = lq_out.r % LQ;
-        struct pbuf *p = pbuf_alloc(PBUF_TRANSPORT, LSN_DGRAM, PBUF_RAM);
-        if (p) {
-            memcpy(p->payload, lq_out.d[i], LSN_DGRAM);
-            if (lq_out.bc[i] || !lpeer_has) {
-                lpeer_has = lq_out.bc[i] ? false : lpeer_has;    /* core 1 has lost it: look again */
-                udp_sendto(lpcb, p, IP_ADDR_BROADCAST, LSN_PORT);
-            } else udp_sendto(lpcb, p, &lpeer, LSN_PORT);
-            pbuf_free(p);
+        if (lq_out.bc[i]) lpeer_has = false;           /* core 1 hasn't got it (any more): look everywhere */
+        if (lpeer_has) lock_udp_out(&lpeer, LSN_PORT, lq_out.d[i], LSN_DGRAM);
+        else {
+            const bool sent = p2p_send(&p2p, lq_out.d[i]);
+            if (lq_out.bc[i] || !sent) lock_udp_out(IP_ADDR_BROADCAST, LSN_PORT, lq_out.d[i], LSN_DGRAM);
         }
         __dmb(); lq_out.r++;
     }
-    const uint32_t ms = to_ms_since_boot(get_absolute_time());
+    const uint32_t ms = now_ms();
+    net_way(ms);
     if (ms - said > 2000) {
         said = ms;
-        printf("LOCKSTEP: peer %d console %d  round trip %lu us  out %lu in %lu (2 s)  missed %lu  commands %lu bad %lu cut short %lu  epoch %u\n",
-               lsn.peer, lsn.pctrl_has, (unsigned long)lsn.rtt_us, (unsigned long)(lsn.out - o0), (unsigned long)(lsn.in - i0),
-               (unsigned long)lsn.missed, (unsigned long)lsn.commands, (unsigned long)lsn.bad, (unsigned long)lsn.resyncs, lsn.epoch);
+        printf("LOCKSTEP: peer %d (%s) console %d  round trip %lu us  out %lu in %lu (2 s)  missed %lu  commands %lu bad %lu cut short %lu  epoch %u  internet %u\n",
+               lsn.peer, !lsn.peer ? "-" : lpeer_has ? "this network" : "internet", lsn.pctrl_has, (unsigned long)lsn.rtt_us, (unsigned long)(lsn.out - o0),
+               (unsigned long)(lsn.in - i0), (unsigned long)lsn.missed, (unsigned long)lsn.commands, (unsigned long)lsn.bad, (unsigned long)lsn.resyncs,
+               lsn.epoch, p2p_state(&p2p, ms));
         o0 = lsn.out; i0 = lsn.in;
     }
 }
@@ -333,7 +399,17 @@ static void core1_main(void)
 static npl_config_t cfg_ram;           /* read out of the flash's last sector at power-on */
 static const npl_config_t *cfg = &cfg_ram;
 
-static uint32_t lock_id(void) { const uint32_t v = (uint32_t)strtoul(cfg->id, NULL, 16); return v ? v : 1; }
+static const char *own_id(void) { return cfg->id; }
+/* Which adapter a lockstep datagram is from: the Pico's own chip number, not the page's adapter id. (With the page's id, two
+ * Picos given the same file each took the other for itself, and never met.) */
+static uint32_t lock_id(void)
+{
+    pico_unique_board_id_t b;
+    uint32_t v = 2166136261u;
+    pico_get_unique_board_id(&b);
+    for (int i = 0; i < PICO_UNIQUE_BOARD_ID_SIZE_BYTES; i++) v = (v ^ b.id[i]) * 16777619u;
+    return v ? v : 1;
+}
 
 static bool config_ok(void)
 {
@@ -358,7 +434,7 @@ static uint64_t retry_at_us;
 static uint8_t mq_fails;                /* drops and failed tries since the server last let us in */
 static uint64_t mq_started_us;
 static uint64_t mq_up_us;               /* when the server last let us in */
-static char client_id[24], t_status[64], t_ctl[64], t_ack[64], t_fw[64], t_fwst[64];
+static char client_id[24], t_status[64], t_ctl[64], t_ack[64], t_fw[64], t_fwst[64], t_net[64];
 static char room[17], t_pub[64], t_sub[64];
 static uint8_t room_key[SEC_ROOM_KEY];  /* this pairing's key: signs and checks every room message */
 static uint32_t ctl_ctr;                /* the newest control message taken since power-on (its page clock) */
@@ -607,6 +683,35 @@ static void ctl_in(const uint8_t *p, uint16_t n)
     if (mq && mq_st == MQ_UP && mqtt_subscribe(mq, t_sub, 0, on_room_sub, NULL) == ERR_OK) room_sub_pending = true;
 }
 
+/* ---- the internet way's side of the message server ---- */
+static bool p2p_paired(uint8_t key[SEC_ROOM_KEY]) { memcpy(key, room_key, SEC_ROOM_KEY); return ctl_seen && room[0]; }
+static bool p2p_room_out(void *ctx, const uint8_t *m, uint16_t n)
+{
+    (void)ctx;
+    uint8_t w[P2P_SIG + SEC_TAG];
+    if (!mq || mq_st != MQ_UP || !room_live || n > P2P_SIG) return false;
+    memcpy(w, m, n); sec_room_tag(room_key, cfg->id, w, n, &w[n]);
+    return mqtt_publish(mq, t_pub, w, (u16_t)(n + SEC_TAG), 0, 0, NULL, NULL) == ERR_OK;
+}
+/* how it's going, for our own page: 'N' 1 | state (P2P_*) | way (0 none, 1 this network, 2 internet) | round trip ms (2) |
+   HMAC-SHA256(adapter key, "NPLN" id | the 6 bytes), cut to 12. When it changes, and now and then while we're paired. */
+static void net_report(uint32_t ms)
+{
+    static uint32_t at; static uint8_t last[2] = { 0xFF, 0xFF };
+    if (!mq || mq_st != MQ_UP) { last[0] = 0xFF; return; }
+    if (!room[0]) { last[0] = 0xFF; return; }
+    const uint32_t rtt = lock_mode && lsn.peer ? lsn.rtt_us / 1000 : 0;
+    uint8_t m[18], t[32]; hmac_t h;
+    m[0] = 'N'; m[1] = 1; m[2] = p2p_state(&p2p, ms);
+    m[3] = (uint8_t)(!lock_mode || !lsn.peer ? 0 : lpeer_has ? 1 : 2);
+    m[4] = (uint8_t)(rtt > 0xFFFF ? 0xFF : rtt >> 8); m[5] = (uint8_t)rtt;
+    if (ms - at < ((m[2] != last[0] || m[3] != last[1]) ? 300u : 10000u)) return;
+    hmac_init(&h, cfg->key, SEC_DEV_KEY); hmac_update(&h, "NPLN", 4); hmac_update(&h, cfg->id, SEC_ID); hmac_update(&h, m, 6); hmac_final(&h, t);
+    memcpy(&m[6], t, 12);
+    at = ms;
+    if (mqtt_publish(mq, t_net, m, sizeof m, 0, 0, NULL, NULL) == ERR_OK) { last[0] = m[2]; last[1] = m[3]; }
+}
+
 static void on_pub_start(void *arg, const char *topic, u32_t tot_len)
 {
     (void)arg;
@@ -642,6 +747,10 @@ static void on_pub_data(void *arg, const u8_t *data, u16_t len, u8_t flags)
             return;
         }
         const uint16_t n = (uint16_t)(1 + CH_ID + in_n - SEC_TAG);
+        if (in_buf[1 + CH_ID] == 'P') {                /* where the other adapter is on the internet (../p2p.h) */
+            p2p_room_in(&p2p, sender, &in_buf[1 + CH_ID], (uint16_t)(in_n - SEC_TAG), now_ms());
+            return;
+        }
         if (n > FMAX) return;
         in_buf[0] = 'M';
         memcpy(&in_buf[1], sender, CH_ID);
@@ -983,6 +1092,7 @@ int main(void)
     snprintf(t_ack, sizeof t_ack, PREFIX "adapter/%s/ack", cfg->id);
     snprintf(t_fw, sizeof t_fw, PREFIX "adapter/%s/fw", cfg->id);
     snprintf(t_fwst, sizeof t_fwst, PREFIX "adapter/%s/fwst", cfg->id);
+    snprintf(t_net, sizeof t_net, PREFIX "adapter/%s/net", cfg->id);
     ota_setup();
     cyw43_arch_enable_sta_mode();
     bool wifi = false;
@@ -1037,6 +1147,7 @@ int main(void)
             while (ring_get(&to_net, f) >= 0) {}       /* nowhere to send them */
         }
         lock_net(wifi);
+        net_report(now_ms());
         led_frame(wifi);
         radio_net_poll(to_ms_since_boot(get_absolute_time()));
         usb_command();

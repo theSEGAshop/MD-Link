@@ -1,0 +1,882 @@
+{
+  "format": "md-link-games",
+  "version": 1,
+  "games": [
+    {
+      "id": "streets-of-rage",
+      "name": "Streets of Rage",
+      "players": "Co-op beat-'em-up",
+      "versions": [
+        {
+          "label": "World (En,Ja)",
+          "sha1": "3d74dbc81f3472a5bde45bf265e636a72a314667",
+          "size": 524288,
+          "status": "ready",
+          "recipe": "recipes/streets-of-rage-world.json",
+          "firmware": "Lockstep firmware 04"
+        },
+        {
+          "label": "World (En,Ja) (Rev A)",
+          "sha1": "731cdf182fe647e4977477ba4dd2e2b46b9b878a",
+          "size": 524288,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "streets-of-rage-2",
+      "name": "Streets of Rage 2",
+      "players": "Co-op beat-'em-up, plus Duel mode",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "8b656eec9692d88bbbb84787142aa732b44ce0be",
+          "size": 2097152,
+          "status": "ready",
+          "recipe": "recipes/streets-of-rage-2-usa.json",
+          "firmware": "Lockstep firmware 04",
+          "notes": "The USA game only runs on a 60 Hz console."
+        },
+        {
+          "label": "Japan, Europe (En,Ja)",
+          "sha1": "a0d3a216278aef5564dcbed83df0dd59222812c8",
+          "size": 2097152,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "streets-of-rage-3",
+      "name": "Streets of Rage 3",
+      "players": "Co-op beat-'em-up, plus Battle mode",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "40a33dd6f9dab0aff26c7525c9b8f342482c7af6",
+          "size": 3145728,
+          "status": "ready",
+          "recipe": "recipes/streets-of-rage-3-usa.json",
+          "firmware": "Lockstep firmware 04",
+          "notes": "The USA game only runs on a 60 Hz console."
+        },
+        {
+          "label": "Europe",
+          "sha1": "5419f5eaf12201a662f03a79298a1b661005f73a",
+          "size": 3145728,
+          "status": "wanted"
+        },
+        {
+          "label": "Asia (En)",
+          "sha1": "8c0bc5b66703efbdeef2d6ede5745aad89bd8a44",
+          "size": 3145728,
+          "status": "wanted"
+        },
+        {
+          "label": "Japan (Bare Knuckle III)",
+          "sha1": "b9b2b4a98a9d8f4c49aa1e5395e2279339517fdb",
+          "size": 3145728,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "golden-axe",
+      "name": "Golden Axe",
+      "players": "Co-op beat-'em-up, plus duel",
+      "versions": [
+        {
+          "label": "World",
+          "sha1": "564e51f6b7fe5281f281d5fcb66767ab83ecf7b9",
+          "size": 524288,
+          "status": "wanted"
+        },
+        {
+          "label": "World (Rev A)",
+          "sha1": "2ce17105ca916fbbe3ac9ae3a2086e66b07996dd",
+          "size": 524288,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "golden-axe-ii",
+      "name": "Golden Axe II",
+      "players": "Co-op beat-'em-up",
+      "versions": [
+        {
+          "label": "World",
+          "sha1": "31f12a21af018cdf88b3f2170af5389b84fba7e7",
+          "size": 524288,
+          "status": "ready",
+          "recipe": "recipes/golden-axe-ii-world.json",
+          "firmware": "Lockstep firmware 04",
+          "notes": "On the title screen choose 2P PLAY, then NORMAL GAME or THE DUEL. Player 1 picks in the menus."
+        }
+      ]
+    },
+    {
+      "id": "gunstar-heroes",
+      "name": "Gunstar Heroes",
+      "players": "Co-op run-and-gun",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "7721e302555f16e3242ad4a47ed87a1de1882122",
+          "size": 1048576,
+          "status": "wanted"
+        },
+        {
+          "label": "Europe",
+          "sha1": "a7b265f49ec74f7febb8463c64535ceda15c8398",
+          "size": 1048576,
+          "status": "wanted"
+        },
+        {
+          "label": "Japan",
+          "sha1": "64ae3ef9d063d21b290849809902c221f6ab10d5",
+          "size": 1048576,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "contra-hard-corps",
+      "name": "Contra: Hard Corps",
+      "players": "Co-op run-and-gun",
+      "versions": [
+        {
+          "label": "USA, Korea (En)",
+          "sha1": "68ea84146105bda91f6056932ff4fb42aa3eb4a7",
+          "size": 2097152,
+          "status": "wanted"
+        },
+        {
+          "label": "Europe (Probotector)",
+          "sha1": "69d905751ffa6a921586767263e45ddeb73333c2",
+          "size": 2097152,
+          "status": "wanted"
+        },
+        {
+          "label": "Japan",
+          "sha1": "0a9d263490497c85d7010979765c48f98d9927bd",
+          "size": 2097152,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "teenage-mutant-ninja-turtles-the-hyperstone-heist",
+      "name": "Teenage Mutant Ninja Turtles: The Hyperstone Heist",
+      "players": "Co-op beat-'em-up",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "f440dfa689f65e782a150c1686ab90d7e5cc6355",
+          "size": 1048576,
+          "status": "wanted"
+        },
+        {
+          "label": "Europe",
+          "sha1": "ed6c32cae0813cbcf590fad715fa045fbeab6d78",
+          "size": 1048576,
+          "status": "wanted"
+        },
+        {
+          "label": "Japan",
+          "sha1": "f64556be092a13de8eaacc78dd630ac9d7bb75ee",
+          "size": 1048576,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "sunset-riders",
+      "name": "Sunset Riders",
+      "players": "Co-op shooter, plus versus mode",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "b40ea5b00f477d7b7448447f15b4c571f5e8ff0d",
+          "size": 524288,
+          "status": "wanted"
+        },
+        {
+          "label": "Europe",
+          "sha1": "4a4f2cf397ade091e83e07bb3ffc7aa5862aeedd",
+          "size": 524288,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "zombies-ate-my-neighbors",
+      "name": "Zombies Ate My Neighbors",
+      "players": "Co-op action",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "57090434ee3ffb060b33a1dcce91d1108bf60c47",
+          "size": 1048576,
+          "status": "wanted"
+        },
+        {
+          "label": "Europe (Zombies)",
+          "sha1": "f0b447196d648b282050a52bdfdd9bf0d8f3d57e",
+          "size": 1048576,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "altered-beast",
+      "name": "Altered Beast",
+      "players": "Co-op beat-'em-up",
+      "versions": [
+        {
+          "label": "Japan, USA (En) (Rev 1)",
+          "sha1": "d0713d6da20145fe9e13b56a103fce23bc6051d7",
+          "size": 524288,
+          "status": "wanted"
+        },
+        {
+          "label": "USA, Europe (Rev 2)",
+          "sha1": "38945360d824d2fb9535b4fd7f25b9aa9b32f019",
+          "size": 524288,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "alien-storm",
+      "name": "Alien Storm",
+      "players": "Co-op action",
+      "versions": [
+        {
+          "label": "World",
+          "sha1": "e4f8774c5f96db76a781c31476d06203ec16811a",
+          "size": 524288,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "toejam-and-earl",
+      "name": "ToeJam & Earl",
+      "players": "Co-op",
+      "versions": [
+        {
+          "label": "USA, Europe, Korea (En)",
+          "sha1": "7f82d8b57fff88bdca5d8aff85b01e231dc1239a",
+          "size": 1048576,
+          "status": "wanted"
+        },
+        {
+          "label": "Japan, Europe (En) (Rev A)",
+          "sha1": "85e8d0a4fac591b25b77c35680ac4175976f251b",
+          "size": 1048576,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "mortal-kombat",
+      "name": "Mortal Kombat",
+      "players": "Versus fighting",
+      "versions": [
+        {
+          "label": "World",
+          "sha1": "c098bf38ddd755ab7caa4612d025be2039009eb2",
+          "size": 2097152,
+          "status": "ready",
+          "recipe": "recipes/mortal-kombat-world.json",
+          "firmware": "Lockstep firmware 04",
+          "foundBy": "",
+          "notes": ""
+        },
+        {
+          "label": "World (v1.1), also called Rev 1",
+          "sha1": "2c4a0618cc93ef7be8329a82ca6d2d16f49b23e0",
+          "size": 2097152,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "mortal-kombat-ii",
+      "name": "Mortal Kombat II",
+      "players": "Versus fighting",
+      "versions": [
+        {
+          "label": "World",
+          "sha1": "af6d2db16f2b76940ff5a9738f1e00c4e7ea485e",
+          "size": 3145728,
+          "status": "ready",
+          "recipe": "recipes/mortal-kombat-ii-world.json",
+          "firmware": "Lockstep firmware 04"
+        }
+      ]
+    },
+    {
+      "id": "mortal-kombat-3",
+      "name": "Mortal Kombat 3",
+      "players": "Versus fighting",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "55cdcba77f7fcd9994e748524d40c98089344160",
+          "size": 4194304,
+          "status": "wanted"
+        },
+        {
+          "label": "Europe",
+          "sha1": "7f555d647972fee4e86b66e840848e91082f9c2d",
+          "size": 4194304,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "ultimate-mortal-kombat-3",
+      "name": "Ultimate Mortal Kombat 3",
+      "players": "Versus fighting",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "bf2da4a7ae7aa428b0b316581f65b280dc3ba356",
+          "size": 4194304,
+          "status": "wanted"
+        },
+        {
+          "label": "Europe",
+          "sha1": "044bfdb3761df7c4d54a25898353fabcd3f604a3",
+          "size": 4194304,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "street-fighter-ii-special-champion-edition",
+      "name": "Street Fighter II': Special Champion Edition",
+      "players": "Versus fighting",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "a5aad1d108046d9388e33247610dafb4c6516e0b",
+          "size": 3145728,
+          "status": "wanted"
+        },
+        {
+          "label": "Europe",
+          "sha1": "2a406e2e4743de98785c85322f858abfb8221ae0",
+          "size": 3145728,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "super-street-fighter-ii",
+      "name": "Super Street Fighter II",
+      "players": "Versus fighting",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "9ce6e69db9d28386f7542dacd3e3ead28eacf2a4",
+          "size": 5242880,
+          "status": "ready",
+          "recipe": "recipes/super-street-fighter-ii-usa.json",
+          "firmware": "Lockstep firmware 04",
+          "notes": "The USA game; 6-button pads recommended. In the menu choose VERSUS for two players. Stays 5 MB: your flash cart must run Super Street Fighter II itself."
+        },
+        {
+          "label": "Europe",
+          "sha1": "56768a0524fa13fcd76474c8bb89b995bb471847",
+          "size": 5242880,
+          "status": "wanted"
+        },
+        {
+          "label": "Japan",
+          "sha1": "24c8634f59a481118f8350125fa6e00d33e04c95",
+          "size": 5242880,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "eternal-champions",
+      "name": "Eternal Champions",
+      "players": "Versus fighting",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "5e978217c10b679a42d7d2966a4ccb77e1715962",
+          "size": 3145728,
+          "status": "wanted"
+        },
+        {
+          "label": "Europe",
+          "sha1": "578475a736bef8c76ba158110cebadf495c2f252",
+          "size": 3145728,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "nba-jam",
+      "name": "NBA Jam",
+      "players": "Sports, head-to-head or co-op; up to 4 players with an adapter",
+      "versions": [
+        {
+          "label": "USA, Europe",
+          "sha1": "99c5bc57fdea7f9df0cd8dec54160b162342344d",
+          "size": 2097152,
+          "status": "wanted"
+        },
+        {
+          "label": "USA, Europe (Rev 1)",
+          "sha1": "55f2b26a932c69b2c7cb4f24f56b43f24f113a7c",
+          "size": 2097152,
+          "status": "wanted"
+        },
+        {
+          "label": "Japan (En)",
+          "sha1": "2a88b2e1ecf115fa6246397d829448b755a5385e",
+          "size": 2097152,
+          "status": "wanted"
+        },
+        {
+          "label": "Tournament Edition (World)",
+          "sha1": "ddbf09c5e6ed5d528ef5ec816129a332c685f103",
+          "size": 3145728,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "nhl-94",
+      "name": "NHL '94",
+      "players": "Sports, head-to-head or co-op; up to 4 players with 4 Way Play",
+      "versions": [
+        {
+          "label": "USA, Europe",
+          "sha1": "7b1489ab501258133bf03e5f0892b77d04312580",
+          "size": 1048576,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "fifa-international-soccer",
+      "name": "FIFA International Soccer",
+      "players": "Sports, head-to-head",
+      "versions": [
+        {
+          "label": "USA, Europe (En,Fr,De,Es)",
+          "sha1": "1cbef8c4541311b84d7388365d12a93a1f712dc4",
+          "size": 2097152,
+          "status": "wanted"
+        },
+        {
+          "label": "Japan (En,Ja)",
+          "sha1": "3464e97d14f4ddae6b15e1246d25e68d063861fc",
+          "size": 2097152,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "mutant-league-football",
+      "name": "Mutant League Football",
+      "players": "Sports, head-to-head",
+      "versions": [
+        {
+          "label": "USA, Europe",
+          "sha1": "6f8638a1c56229ddcb71c9da9f652b49c2978f44",
+          "size": 1048576,
+          "status": "wanted"
+        },
+        {
+          "label": "Japan",
+          "sha1": "ce68da5d70dddc0291b09b1e5790739ef6ac0748",
+          "size": 1048576,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "speedball-2",
+      "name": "Speedball 2",
+      "players": "Sports, head-to-head",
+      "versions": [
+        {
+          "label": "USA (Brutal Deluxe)",
+          "sha1": "4598f1714fd05e74ab758c09263f7948c8ca1883",
+          "size": 524288,
+          "status": "wanted"
+        },
+        {
+          "label": "Europe",
+          "sha1": "9c989b31de7de38bc488f825575b7f6c1db9dbee",
+          "size": 524288,
+          "status": "wanted"
+        },
+        {
+          "label": "Japan (En)",
+          "sha1": "7da217a45fafb569baee190be6a660af428cf3e5",
+          "size": 524288,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "mega-bomberman",
+      "name": "Mega Bomberman",
+      "players": "Battle mode, up to 4 players",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "89495a8acbcb0ddcadfe5b7bada50f4d9efd0ddd",
+          "size": 1048576,
+          "status": "ready",
+          "recipe": "recipes/mega-bomberman-usa.json",
+          "firmware": "Lockstep firmware 04",
+          "notes": "Two players, in battle mode."
+        },
+        {
+          "label": "Europe, Korea (En)",
+          "sha1": "01f76e2f719bdae5f21ff0e5a1ac1262c2def279",
+          "size": 1048576,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "micro-machines",
+      "name": "Micro Machines",
+      "players": "Head-to-head racing on one screen",
+      "versions": [
+        {
+          "label": "Europe",
+          "sha1": "6c822ab42a37657aa2a4e70e44b201f8e8365a98",
+          "size": 524288,
+          "status": "wanted"
+        },
+        {
+          "label": "Europe (Rev 1)",
+          "sha1": "bbcf8a40e7bfe09225fdc8fc3f22f8b8cc710d06",
+          "size": 524288,
+          "status": "wanted"
+        },
+        {
+          "label": "Europe (Rev 2)",
+          "sha1": "56a8844c376f2e79e92cf128681fa3fef81c36d6",
+          "size": 524288,
+          "status": "ready",
+          "recipe": "recipes/micro-machines-europe-rev-2.json",
+          "firmware": "Lockstep firmware 04",
+          "notes": "In the first menu point right to Head to Head and press START. Then left for a Tournament, right for a Single Race, and START."
+        },
+        {
+          "label": "USA",
+          "sha1": "39b25dbfa7a80aebdefc19ac2df4bc75b934bbda",
+          "size": 524288,
+          "status": "wanted"
+        },
+        {
+          "label": "USA (Rev 1)",
+          "sha1": "0d4d023a1f9dc8b794bd60bf6e70465b712ffded",
+          "size": 524288,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "general-chaos",
+      "name": "General Chaos",
+      "players": "Real-time versus; up to 4 with a multitap",
+      "versions": [
+        {
+          "label": "USA, Europe",
+          "sha1": "aea1dfa67b0e583a3d367a67499948998cb92f56",
+          "size": 1048576,
+          "status": "wanted"
+        },
+        {
+          "label": "Japan",
+          "sha1": "9f205fc916df523ec84e0defbd0f1400a495cf8a",
+          "size": 1048576,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "rock-n-roll-racing",
+      "name": "Rock n' Roll Racing",
+      "players": "Racing, two players",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "9793572b6d64c85c1add0721c3be388ac18777d6",
+          "size": 1048576,
+          "status": "wanted"
+        },
+        {
+          "label": "Europe",
+          "sha1": "c4d84425c007711f006a67d6577fd90f421605e5",
+          "size": 1048576,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "dr-robotniks-mean-bean-machine",
+      "name": "Dr. Robotnik's Mean Bean Machine",
+      "players": "Versus puzzle",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "aa6b60103fa92bc95fcc824bf1675e411627c8d3",
+          "size": 1048576,
+          "status": "ready",
+          "recipe": "recipes/mean-bean-machine-usa.json",
+          "firmware": "Lockstep firmware 04",
+          "notes": "Choose 1P vs. 2P mode."
+        },
+        {
+          "label": "Europe",
+          "sha1": "8cdaca024585aab557e9a09732a298e5112ee15b",
+          "size": 1048576,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "puyo-puyo",
+      "name": "Puyo Puyo",
+      "players": "Versus puzzle",
+      "versions": [
+        {
+          "label": "Japan",
+          "sha1": "02656b5707cf9452d4cf48378ffd3a95dc84e9c5",
+          "size": 524288,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "sonic-the-hedgehog-2",
+      "name": "Sonic the Hedgehog 2",
+      "players": "Split-screen race, or co-op in the main game",
+      "versions": [
+        {
+          "label": "World",
+          "sha1": "14dd06fc3aa19a59a818ea1f6de150c9061b14d4",
+          "size": 1048576,
+          "status": "wanted"
+        },
+        {
+          "label": "World (Rev A)",
+          "sha1": "8bca5dcef1af3e00098666fd892dc1c2a76333f9",
+          "size": 1048576,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "sonic-the-hedgehog-3",
+      "name": "Sonic the Hedgehog 3",
+      "players": "Competitive race, or co-op",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "75e9c4705259d84112b3e697a6c00a0813d47d71",
+          "size": 2097152,
+          "status": "wanted"
+        },
+        {
+          "label": "Europe",
+          "sha1": "2ff45bb056ede0f745e52f8d02c54b4ca724ca4c",
+          "size": 2097152,
+          "status": "wanted"
+        },
+        {
+          "label": "Japan, Korea (En)",
+          "sha1": "7b98b21b7274233e962132bc22a7ccdf548c0ddb",
+          "size": 2097152,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "road-rash-ii",
+      "name": "Road Rash II",
+      "players": "Racing, simultaneous or alternating",
+      "versions": [
+        {
+          "label": "USA, Europe",
+          "sha1": "6fa6420a2abcf5c2c4620c19b1f2a831996af481",
+          "size": 1048576,
+          "status": "wanted"
+        },
+        {
+          "label": "USA, Europe (Rev 1)",
+          "sha1": "9afea43ed627671b50dd4a2abdd043b235414b91",
+          "size": 1048576,
+          "status": "wanted"
+        },
+        {
+          "label": "Japan",
+          "sha1": "d89d7707cd4f30eef1fd2fd7e322d760ba8d6786",
+          "size": 1048576,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "road-rash-3",
+      "name": "Road Rash 3",
+      "players": "Racing, simultaneous or alternating",
+      "versions": [
+        {
+          "label": "USA, Europe",
+          "sha1": "b2324833bf81223a9626a6060cafc203dd203468",
+          "size": 2097152,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "outrunners",
+      "name": "OutRunners",
+      "players": "Racing",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "5d00ad7d9dccd9067c4bd716c2ab9c0a18930ae2",
+          "size": 2097152,
+          "status": "wanted"
+        },
+        {
+          "label": "Japan (En)",
+          "sha1": "4225162ed3cf51e16bfe800ae74a9b026f5dee56",
+          "size": 2097152,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "virtua-racing",
+      "name": "Virtua Racing",
+      "players": "Racing",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "ff969ae53120cc4e7cb1a8a7e47458f2eb8a2165",
+          "size": 2097152,
+          "status": "wanted"
+        },
+        {
+          "label": "Europe",
+          "sha1": "2c3812f8a010571e51269a33a989598787d27c2d",
+          "size": 2097152,
+          "status": "wanted"
+        },
+        {
+          "label": "Japan (En)",
+          "sha1": "0ad38a3ab1cc99edac72184f8ae420e13df5cac6",
+          "size": 2097152,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "top-gear-2",
+      "name": "Top Gear 2",
+      "players": "Racing",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "e548e2ed4f69c32dd601a2b90bcf4eeb34d36c49",
+          "size": 1048576,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "lotus-ii",
+      "name": "Lotus II",
+      "players": "Racing",
+      "versions": [
+        {
+          "label": "USA, Europe",
+          "sha1": "5a00e8aaae8d987ee0f18fc4604230265aea699e",
+          "size": 1048576,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "combat-cars",
+      "name": "Combat Cars",
+      "players": "Racing / combat",
+      "versions": [
+        {
+          "label": "USA, Europe",
+          "sha1": "0c7ca93b412c8ab5753ae047de49a3e41271cc3b",
+          "size": 1048576,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "herzog-zwei",
+      "name": "Herzog Zwei",
+      "players": "Real-time strategy",
+      "versions": [
+        {
+          "label": "USA, Europe",
+          "sha1": "8f7262102c2b2334f0bc88ee6fd6b08797919176",
+          "size": 524288,
+          "status": "wanted"
+        },
+        {
+          "label": "Japan",
+          "sha1": "851be7abad64a4fb05e4c51ce26fbe5efe12ea42",
+          "size": 524288,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "wani-wani-world",
+      "name": "Wani Wani World",
+      "players": "Co-op platform action",
+      "versions": [
+        {
+          "label": "Japan",
+          "sha1": "4cbe0ad0dbd70fd54432d6ae52d185c39c45260e",
+          "size": 524288,
+          "status": "ready",
+          "recipe": "recipes/wani-wani-world-japan.json",
+          "firmware": "Lockstep firmware 04",
+          "notes": "Player 2 presses START to join in."
+        }
+      ]
+    },
+    {
+      "id": "fifa-98",
+      "name": "FIFA 98: Road to World Cup",
+      "players": "Sports, head-to-head or co-op; up to 4 players with an adapter",
+      "versions": [
+        {
+          "label": "Europe",
+          "sha1": "6613f13da5494aaaba3222ed5e730ec9ce3c09a7",
+          "size": 2097152,
+          "status": "ready",
+          "recipe": "recipes/fifa-98-europe.json",
+          "firmware": "Lockstep firmware 04",
+          "notes": "50 Hz (Europe) consoles only. On the controllers screen, player 2 presses right to take the other team. Nothing is saved to the cartridge."
+        }
+      ]
+    }
+  ]
+}
