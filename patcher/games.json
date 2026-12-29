@@ -592,7 +592,7 @@
           "label": "USA",
           "sha1": "39b25dbfa7a80aebdefc19ac2df4bc75b934bbda",
           "size": 524288,
-          "status": "testing",
+          "status": "ready",
           "recipe": "recipes/micro-machines-usa.json",
           "notes": "Both players need this same version. In the first menu point right to Head to Head and press START. Then left for a Tournament, right for a Single Race, and START."
         },
