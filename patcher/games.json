@@ -12,8 +12,7 @@
           "sha1": "3d74dbc81f3472a5bde45bf265e636a72a314667",
           "size": 524288,
           "status": "ready",
-          "recipe": "recipes/streets-of-rage-world.json",
-          "firmware": "Lockstep firmware 04"
+          "recipe": "recipes/streets-of-rage-world.json"
         },
         {
           "label": "World (En,Ja) (Rev A)",
@@ -34,7 +33,6 @@
           "size": 2097152,
           "status": "ready",
           "recipe": "recipes/streets-of-rage-2-usa.json",
-          "firmware": "Lockstep firmware 04",
           "notes": "The USA game only runs on a 60 Hz console."
         },
         {
@@ -56,7 +54,6 @@
           "size": 3145728,
           "status": "ready",
           "recipe": "recipes/streets-of-rage-3-usa.json",
-          "firmware": "Lockstep firmware 04",
           "notes": "The USA game only runs on a 60 Hz console."
         },
         {
@@ -109,7 +106,6 @@
           "size": 524288,
           "status": "ready",
           "recipe": "recipes/golden-axe-ii-world.json",
-          "firmware": "Lockstep firmware 04",
           "notes": "On the title screen choose 2P PLAY, then NORMAL GAME or THE DUEL. Player 1 picks in the menus."
         }
       ]
@@ -289,7 +285,6 @@
           "size": 2097152,
           "status": "ready",
           "recipe": "recipes/mortal-kombat-world.json",
-          "firmware": "Lockstep firmware 04",
           "foundBy": "",
           "notes": ""
         },
@@ -311,8 +306,7 @@
           "sha1": "af6d2db16f2b76940ff5a9738f1e00c4e7ea485e",
           "size": 3145728,
           "status": "ready",
-          "recipe": "recipes/mortal-kombat-ii-world.json",
-          "firmware": "Lockstep firmware 04"
+          "recipe": "recipes/mortal-kombat-ii-world.json"
         }
       ]
     },
@@ -384,7 +378,6 @@
           "size": 5242880,
           "status": "ready",
           "recipe": "recipes/super-street-fighter-ii-usa.json",
-          "firmware": "Lockstep firmware 04",
           "notes": "The USA game; 6-button pads recommended. In the menu choose VERSUS for two players. Stays 5 MB: your flash cart must run Super Street Fighter II itself."
         },
         {
@@ -538,7 +531,6 @@
           "size": 1048576,
           "status": "ready",
           "recipe": "recipes/mega-bomberman-usa.json",
-          "firmware": "Lockstep firmware 04",
           "notes": "Two players, in battle mode."
         },
         {
@@ -572,7 +564,6 @@
           "size": 524288,
           "status": "ready",
           "recipe": "recipes/micro-machines-europe-rev-2.json",
-          "firmware": "Lockstep firmware 04",
           "notes": "In the first menu point right to Head to Head and press START. Then left for a Tournament, right for a Single Race, and START."
         },
         {
@@ -638,7 +629,6 @@
           "size": 1048576,
           "status": "ready",
           "recipe": "recipes/mean-bean-machine-usa.json",
-          "firmware": "Lockstep firmware 04",
           "notes": "Choose 1P vs. 2P mode."
         },
         {
@@ -857,7 +847,6 @@
           "size": 524288,
           "status": "ready",
           "recipe": "recipes/wani-wani-world-japan.json",
-          "firmware": "Lockstep firmware 04",
           "notes": "Player 2 presses START to join in."
         }
       ]
@@ -873,7 +862,6 @@
           "size": 2097152,
           "status": "ready",
           "recipe": "recipes/fifa-98-europe.json",
-          "firmware": "Lockstep firmware 04",
           "notes": "50 Hz (Europe) consoles only. On the controllers screen, player 2 presses right to take the other team. Nothing is saved to the cartridge."
         }
       ]

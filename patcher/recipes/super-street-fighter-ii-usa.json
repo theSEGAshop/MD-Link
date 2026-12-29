@@ -76,7 +76,7 @@
      "unusedInOriginal": true
     }
    ],
-   "notes": "Version 0.1. Both consoles need the same version. Needs MD-Link lockstep firmware 04 on both adapters. Makes a 5 MB ROM."
+   "notes": "Version 0.1. Both consoles need the same version. Both adapters need the firmware from this page. Makes a 5 MB ROM."
   }
  ]
 }
