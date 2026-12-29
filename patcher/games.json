@@ -18,7 +18,9 @@
           "label": "World (En,Ja) (Rev A)",
           "sha1": "731cdf182fe647e4977477ba4dd2e2b46b9b878a",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/streets-of-rage-world-rev-a.json",
+          "notes": "Both players need this same version."
         }
       ]
     },
@@ -39,7 +41,9 @@
           "label": "Japan, Europe (En,Ja)",
           "sha1": "a0d3a216278aef5564dcbed83df0dd59222812c8",
           "size": 2097152,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/streets-of-rage-2-japan-europe.json",
+          "notes": "Both players need this same version. For European or Japanese consoles, not USA ones."
         }
       ]
     },
@@ -60,19 +64,25 @@
           "label": "Europe",
           "sha1": "5419f5eaf12201a662f03a79298a1b661005f73a",
           "size": 3145728,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/streets-of-rage-3-europe.json",
+          "notes": "Both players need this same version. Has to start on a 50 Hz (Europe) console."
         },
         {
           "label": "Asia (En)",
           "sha1": "8c0bc5b66703efbdeef2d6ede5745aad89bd8a44",
           "size": 3145728,
-          "status": "wanted"
+          "status": "testing",
+          "recipe": "recipes/streets-of-rage-3-asia.json",
+          "notes": "Both players need this same version. For Japanese or European consoles, not USA ones."
         },
         {
           "label": "Japan (Bare Knuckle III)",
           "sha1": "b9b2b4a98a9d8f4c49aa1e5395e2279339517fdb",
           "size": 3145728,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/bare-knuckle-iii-japan.json",
+          "notes": "Both players need this same version. For Japanese or European consoles, not USA ones. Three-button controls."
         }
       ]
     },
@@ -292,7 +302,9 @@
           "label": "World (v1.1), also called Rev 1",
           "sha1": "2c4a0618cc93ef7be8329a82ca6d2d16f49b23e0",
           "size": 2097152,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/mortal-kombat-world-rev-1.json",
+          "notes": "Both players need v1.1. It can't play against the original World version."
         }
       ]
     },
@@ -384,13 +396,17 @@
           "label": "Europe",
           "sha1": "56768a0524fa13fcd76474c8bb89b995bb471847",
           "size": 5242880,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/super-street-fighter-ii-europe.json",
+          "notes": "Both players need this same version. Has to start on a 50 Hz (Europe) console; 6-button pads recommended. In the menu choose VERSUS for two players. Stays 5 MB: your flash cart must run Super Street Fighter II itself."
         },
         {
           "label": "Japan",
           "sha1": "24c8634f59a481118f8350125fa6e00d33e04c95",
           "size": 5242880,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/super-street-fighter-ii-japan.json",
+          "notes": "Both players need this same version. Has to start on a Japanese console; 6-button pads recommended. In the menu choose VERSUS for two players. Stays 5 MB: your flash cart must run Super Street Fighter II itself."
         }
       ]
     },
@@ -537,7 +553,9 @@
           "label": "Europe, Korea (En)",
           "sha1": "01f76e2f719bdae5f21ff0e5a1ac1262c2def279",
           "size": 1048576,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/mega-bomberman-europe-korea.json",
+          "notes": "Both players need this same version. Two players, in battle mode."
         }
       ]
     },
@@ -550,13 +568,17 @@
           "label": "Europe",
           "sha1": "6c822ab42a37657aa2a4e70e44b201f8e8365a98",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/micro-machines-europe.json",
+          "notes": "Both players need this same version. In the first menu point right to Head to Head and press START. Then left for a Tournament, right for a Single Race, and START."
         },
         {
           "label": "Europe (Rev 1)",
           "sha1": "bbcf8a40e7bfe09225fdc8fc3f22f8b8cc710d06",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/micro-machines-europe-rev-1.json",
+          "notes": "Both players need this same version. In the first menu point right to Head to Head and press START. Then left for a Tournament, right for a Single Race, and START."
         },
         {
           "label": "Europe (Rev 2)",
@@ -570,13 +592,17 @@
           "label": "USA",
           "sha1": "39b25dbfa7a80aebdefc19ac2df4bc75b934bbda",
           "size": 524288,
-          "status": "wanted"
+          "status": "testing",
+          "recipe": "recipes/micro-machines-usa.json",
+          "notes": "Both players need this same version. In the first menu point right to Head to Head and press START. Then left for a Tournament, right for a Single Race, and START."
         },
         {
           "label": "USA (Rev 1)",
           "sha1": "0d4d023a1f9dc8b794bd60bf6e70465b712ffded",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/micro-machines-usa-rev-1.json",
+          "notes": "Both players need this same version. In the first menu point right to Head to Head and press START. Then left for a Tournament, right for a Single Race, and START."
         }
       ]
     },
@@ -635,7 +661,9 @@
           "label": "Europe",
           "sha1": "8cdaca024585aab557e9a09732a298e5112ee15b",
           "size": 1048576,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/mean-bean-machine-europe.json",
+          "notes": "Both players need this same version. Has to start on a 50 Hz (Europe) console. Choose 1P vs. 2P mode."
         }
       ]
     },
