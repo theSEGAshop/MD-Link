@@ -129,7 +129,9 @@
           "label": "USA",
           "sha1": "7721e302555f16e3242ad4a47ed87a1de1882122",
           "size": 1048576,
-          "status": "wanted"
+          "status": "testing",
+          "recipe": "recipes/gunstar-heroes-usa.json",
+          "notes": "Both players need this same version, on USA consoles (export, 60 Hz). Both press START to join before you choose a stage."
         },
         {
           "label": "Europe",
