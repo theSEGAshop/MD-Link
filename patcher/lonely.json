@@ -1,0 +1,27 @@
+{
+  "format": "md-link-games",
+  "version": 1,
+  "games": [
+    {
+      "id": "streets-of-rage",
+      "name": "Streets of Rage",
+      "players": "Beat-'em-up with a computer partner",
+      "versions": [
+        {
+          "label": "World (En,Ja)",
+          "sha1": "3d74dbc81f3472a5bde45bf265e636a72a314667",
+          "size": 524288,
+          "status": "testing",
+          "recipe": "recipes/lonely-streets-of-rage-world.json",
+          "notes": "Lonely mode version 0.5. Choose 1 PLAYER, not 2 PLAYERS."
+        },
+        {
+          "label": "World (En,Ja) (Rev A)",
+          "sha1": "731cdf182fe647e4977477ba4dd2e2b46b9b878a",
+          "size": 524288,
+          "status": "wanted"
+        }
+      ]
+    }
+  ]
+}

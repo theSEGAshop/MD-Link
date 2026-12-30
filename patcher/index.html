@@ -505,6 +505,18 @@
     .pair p { margin: 0.4rem 0 0; color: var(--muted); line-height: 1.5; }
     .pair p.good { color: var(--ok); } .pair p.poor { color: #ef8d74; }
     .pair .code { margin: 0.5rem 0 0; font-family: var(--mono); font-size: 1.15rem; color: var(--gold-2); }
+    .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1.2rem; }
+    .tabs[hidden] { display: none; }
+    .tabs button { display: grid; gap: 0.15rem; text-align: left; padding: 0.85rem 1.1rem; background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 12px; }
+    .tabs button strong { font-size: 1.1rem; color: var(--ink); }
+    .tabs button span { font-size: 0.88rem; font-weight: 500; }
+    .tabs button[aria-selected="true"] { background: rgba(212, 162, 74, 0.14); border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); color: var(--ink); }
+    .tabs button[aria-selected="true"] strong { color: var(--gold-2); }
+    body:not(.lonely) [data-mode="lonely"], body.lonely [data-mode="online"] { display: none !important; }
+    .steps { margin: 0; padding-left: 1.3rem; color: var(--muted); line-height: 1.6; }
+    .steps b { color: var(--ink); }
+    button.jump { padding: 0.35rem 0.7rem; margin-top: 0.5rem; font-size: 0.85rem; background: transparent; color: var(--teal-2); border: 1px solid rgba(58, 168, 154, 0.45); }
+    .roms button.jump { margin-top: 0; }
     #onlineBox > .help:last-child { margin-top: 1.1rem; }
   </style>
 </head>
@@ -517,7 +529,7 @@
       <p class="lede">
         Choose your games folder, or drop in a single Mega Drive ROM. The page works out
         which game it is, checks every byte it is about to change, then saves a new
-        patched copy for playing over MD-Link.
+        patched copy for playing <span data-mode="online">over MD-Link</span><span data-mode="lonely">with a computer partner</span>.
       </p>
       <div class="hero-actions">
         <a class="button ghost" id="offlineBtn" href="dist/md-link-patcher-offline.html" download="md-link-patcher-offline.html">Download this patcher</a>
@@ -533,7 +545,24 @@
       </div>
     </header>
 
-    <details class="card adapters" id="adapterBox">
+    <div class="tabs" id="tabs" role="tablist" aria-label="What to patch for" hidden>
+      <button type="button" role="tab" id="tabOnline" aria-controls="modePanel" aria-selected="true"><strong>Play online</strong><span>Two consoles, two players</span></button>
+      <button type="button" role="tab" id="tabLonely" aria-controls="modePanel" aria-selected="false" tabindex="-1"><strong>Lonely mode</strong><span>One console, computer partner</span></button>
+    </div>
+
+    <div id="modePanel">
+    <section class="card" data-mode="lonely" aria-labelledby="lonelyHeading">
+      <h2 id="lonelyHeading">Lonely mode</h2>
+      <p class="help">Nobody to play with? This patch gives you a computer partner as player 2. It needs one console and no adapter.</p>
+      <ol class="steps">
+        <li>Patch your ROM below and put it on your flash cart.</li>
+        <li>Take the MD-Link adapter out of port 2.</li>
+        <li>Start a <b>1 player</b> game. Your partner joins a few seconds in.</li>
+        <li>Got company? Plug in a second pad. It takes over from the computer while you're pressing something on it.</li>
+      </ol>
+    </section>
+
+    <details class="card adapters" id="adapterBox" data-mode="online">
       <summary><h2>Your adapters</h2><span>Set up a Pico adapter, or update one you already have</span></summary>
       <p class="help">Each console needs its own adapter with this firmware on it. The same firmware runs the patched games here, Neo-Pool and the Media Centres. (MD Hold'em has its own for now, from its own page.)</p>
       <p class="adtip"><strong>Two consoles at home need no setup.</strong> With both adapters on the same home network, they find each other by themselves. To play someone somewhere else, use <a href="#onlineBox">Play over the internet</a> below.</p>
@@ -592,7 +621,7 @@
 
     <section class="card" aria-labelledby="foldersHeading">
       <h2 id="foldersHeading">Your folders</h2>
-      <p class="help" id="foldersHelp">Choose the folder your games are in, and the page finds the ones on the list, in folders inside it too. It remembers both folders for next time. Your original games are only read, never changed.</p>
+      <p class="help" id="foldersHelp">Choose the folder your games are in, and the page finds the ones on the list, in folders inside it too. It remembers both folders for next time<span data-mode="lonely">, and keeps them separate from your Play online folders</span>. Your original games are only read, never changed.</p>
       <div class="folders">
         <div class="folder">
           <h3>Games come from</h3>
@@ -624,6 +653,7 @@
         Search the list, or filter by status. Pick a game to see which versions work.
         Ready means the patch has been used on real consoles. Testing means a recipe
         exists but has not been proven on hardware yet. Wanted means there is no recipe yet.
+        <span id="refreshTip">Not seeing the latest games? Press <b>Ctrl+F5</b> to refresh the page.</span>
       </p>
       <div class="filters">
         <label class="field" for="gameSearch">Search games
@@ -687,7 +717,7 @@
       </div>
     </section>
 
-    <details class="card adapters" id="onlineBox">
+    <details class="card adapters" id="onlineBox" data-mode="online">
       <summary><h2>Play over the internet</h2><span>New, and still being tested</span></summary>
       <p class="help">Find a player here, pair up, then both start the same patched game. Your adapters then talk straight to each other. Both adapters need the newest firmware from this page (05 or later).</p>
       <div class="adgrid">
@@ -704,7 +734,7 @@
       <p class="help">Players find each other through a free public message server, so use a name you're happy to share. To play directly, the two adapters have to know each other's internet address: only pair with people you're happy with. Your address is encrypted on its way, and every game message is signed.</p>
     </details>
 
-    <details class="advanced" id="advancedBox">
+    <details class="advanced" id="advancedBox" data-mode="online">
       <summary>Advanced</summary>
       <p>
         Load your own recipe file if you are testing a patch that is not in the list
@@ -720,6 +750,8 @@
         <div><span class="k">Recipes</span><span class="v" id="recipeCount">0</span></div>
       </div>
     </details>
+
+    </div>
 
     <details class="docs">
       <summary>JSON recipe format</summary>
@@ -749,7 +781,7 @@
         <li>Byte fields may be a hex string, with or without spaces, or an array of values from 0 to 255.</li>
         <li>Every change is checked against the original ROM before any write. Overlapping changes are refused.</li>
         <li>After padding and writes, the header ROM end address at <code>0x1A4</code> is set to <code>outputSize - 1</code> if the size changed, and the checksum at <code>0x18E</code> is recalculated as the 16-bit sum of big-endian words from <code>0x200</code> to the end of the file.</li>
-        <li>The saved file is named with <code>[MD-Link]</code> and a <code>.bin</code> extension.</li>
+        <li>The saved file is named with <code>[MD-Link]</code>, or <code>- Lonely</code> in Lonely mode, and a <code>.bin</code> extension.</li>
       </ul>
       <h3>Example</h3>
       <pre>{
@@ -843,6 +875,62 @@
     };
 
     function $(id) { return document.getElementById(id); }
+
+    /* Two tabs on one page: each has its own list of games and its own two folders. state.games and folders are always the open tab's. */
+    var mode = "online", busy = 0, scanTurn = 0;
+    var lists = { online: { games: [], gamesError: "", selectedGameId: "" }, lonely: { games: [], gamesError: "", selectedGameId: "" } };
+    function newFolders(key) { return { key: key, input: null, output: null, files: [], roms: [], borrowed: false, done: false }; }
+    var foldersOf = { online: newFolders(""), lonely: newFolders("lonely-") }, folders = foldersOf.online;
+    var canFolder = typeof window.showDirectoryPicker === "function";
+
+    function hold(n) {                       /* no changing tabs halfway through a patch */
+      busy += n;
+      $("tabOnline").disabled = $("tabLonely").disabled = busy > 0;
+    }
+
+    async function setMode(next, gameId) {
+      if (busy || !lists.lonely.games.length) return;
+      if (next !== mode) {
+        ["games", "gamesError", "selectedGameId"].forEach(function (k) { lists[mode][k] = state[k]; state[k] = lists[next][k]; });
+        scanTurn++;                          /* stops a search still running in the other tab */
+        mode = next; folders = foldersOf[next];
+        document.body.classList.toggle("lonely", next === "lonely");
+        [["tabOnline", "online"], ["tabLonely", "lonely"]].forEach(function (t) {
+          if (t[1] === next) $("modePanel").setAttribute("aria-labelledby", t[0]);
+          $(t[0]).setAttribute("aria-selected", String(t[1] === next)); $(t[0]).tabIndex = t[1] === next ? 0 : -1;
+        });
+        gameSearch.value = ""; statusFilter.value = "all"; $("showAll").checked = false;
+        lendFolder();
+      }
+      if (gameId) selectGame(gameId); else { renderGames(); renderVersions(findGame(state.selectedGameId)); }
+      showFolders();
+      $("roms").hidden = true; $("showAllRow").hidden = true; $("reconnectBtn").hidden = true; folderSay("");
+      if (state.romBytes) await refreshMatch();
+      else setStatus("wait", "Waiting for a ROM", "Drop in a Mega Drive ROM to begin. You can look through the games list first if you wish.");
+      if (mode !== next) return;
+      if (folders.done) showRoms();
+      else if (folders.input || folders.output) await reconnect(false);
+      else if (folders.files.length) await scanFolder();
+    }
+
+    function lendFolder() {                  /* until Lonely mode has a games folder of its own, it looks in the other tab's */
+      var on = foldersOf.online, lone = foldersOf.lonely;
+      if (mode !== "lonely" || (!lone.borrowed && (lone.input || lone.files.length))) return;
+      if (lone.input !== on.input || lone.files !== on.files) { lone.done = false; lone.roms = []; }
+      lone.input = on.input; lone.files = on.files; lone.borrowed = !!(on.input || on.files.length);
+    }
+
+    function lonelyTwin(sha1) {              /* the same ROM's entry in the other tab, if it has a patch there */
+      if (mode !== "online") return "";
+      var hit = lists.lonely.games.filter(function (g) { return g.versions.some(function (v) { return v.sha1 === sha1 && v.recipe; }); })[0];
+      return hit ? hit.id : "";
+    }
+    function jumpButton(id, name) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "jump"; b.textContent = "Also in Lonely mode";
+      b.setAttribute("aria-label", "Also in Lonely mode: " + name);
+      b.addEventListener("click", function () { setMode("lonely", id); $("tabLonely").focus(); $("tabs").scrollIntoView({ block: "start" }); });
+      return b;
+    }
 
     function setStatus(kind, title, text, log) {
       var box = $("statusBox");
@@ -1234,12 +1322,15 @@
         if (path === "games.json" && typeof packed.gamesJson === "string") {
           return Promise.resolve(packed.gamesJson);
         }
+        if (path === "lonely.json" && typeof packed.lonelyJson === "string") {
+          return Promise.resolve(packed.lonelyJson);
+        }
         if (packed.recipes && typeof packed.recipes[path] === "string") {
           return Promise.resolve(packed.recipes[path]);
         }
         return Promise.reject(new Error("missing"));
       }
-      return fetch(path, { credentials: "same-origin" }).then(function (response) {
+      return fetch(path, { credentials: "same-origin", cache: "no-cache" }).then(function (response) {
         if (!response.ok) throw new Error("missing");
         return response.text();
       });
@@ -1358,6 +1449,8 @@
         if (version.foundBy) bits.push("Found by " + version.foundBy + ".");
         meta.textContent = bits.join(" ");
         item.appendChild(meta);
+        var twin = lonelyTwin(version.sha1);
+        if (twin) item.appendChild(jumpButton(twin, game.name + " " + version.label));
         list.appendChild(item);
       });
     }
@@ -1445,7 +1538,7 @@
         return Promise.resolve();
       }
 
-      if (state.advancedRecipes.length) {
+      if (mode === "online" && state.advancedRecipes.length) {
         var advanced = findRecipe(state.romHash, state.romBytes.length, state.advancedRecipes);
         if (advanced.kind === "ok") {
           state.matchedRecipe = advanced.recipe;
@@ -1536,7 +1629,7 @@
         return Promise.resolve();
       }
 
-      if (/\[MD-Link\]/i.test(state.romFileName)) {
+      if (/\[MD-Link\]| - Lonely\b/i.test(state.romFileName)) {
         $("romMatch").textContent = "Already patched?";
         setStatus("bad", "Already patched?", "The file name says this ROM has already been patched. Start from your original ROM.");
         return Promise.resolve();
@@ -1660,6 +1753,7 @@
 
     function outputName(original) {
       var base = original.replace(/\.[^.]+$/, "");
+      if (mode === "lonely") return base + " - Lonely.bin";
       if (base.indexOf("[MD-Link]") === -1) base += " [MD-Link]";
       return base + ".bin";
     }
@@ -1774,6 +1868,7 @@
         return;
       }
       var recipe = state.matchedRecipe;
+      hold(1);
       try {
         var hash = await sha256Hex(state.romBytes);
         if (hash !== recipe.sha256) {
@@ -1795,7 +1890,7 @@
       } catch (err) {
         setStatus("bad", "Patch stopped", err.message + " Nothing was saved.");
         return { ok: false, text: err.message };
-      }
+      } finally { hold(-1); }
     }
 
     function resetAll() {
@@ -1829,7 +1924,6 @@
 
     /* ---- folders: the games come from one and the patched games go to another. Chrome and Edge can keep a folder open
        and remember it; other browsers can only read a chosen one, and save to Downloads. */
-    var folders = { can: typeof window.showDirectoryPicker === "function", input: null, output: null, files: [], roms: [], skipped: 0, scan: 0 };
 
     function store(run) {                    /* a small database in this browser: the two folders, and fingerprints already worked out */
       return new Promise(function (resolve, reject) {
@@ -1885,15 +1979,15 @@
     }
 
     async function scanFolder() {
-      var turn = ++folders.scan, list = folders.files, sizes = {}, seen = {}, i;
+      var turn = ++scanTurn, list = folders.files, sizes = {}, seen = {}, i; folders.done = false;
       if (state.gamesError || !state.games.length) { folderSay(state.gamesError || "The list of games hasn't loaded yet."); return; }
       state.games.forEach(function (game) { game.versions.forEach(function (v) { sizes[v.size] = sizes[v.size + 512] = true; }); });
       folderSay("Looking through " + (folders.input ? folders.input.name : list.where) + "…");
       try { if (folders.input) list = await walk(folders.input, "", []); }
       catch (err) { folderSay("That folder can't be opened. It may have been moved or unplugged. Choose it again."); return; }
-      if (turn !== folders.scan) return;
-      list = list.filter(function (f) { return /\.(bin|md|gen|smd)$/i.test(f.name) && !/\[MD-Link\]/i.test(f.name); });
-      var known = await recall("sha1") || {}, fresh = {}, roms = [];
+      if (turn !== scanTurn) return;
+      list = list.filter(function (f) { return /\.(bin|md|gen|smd)$/i.test(f.name) && !/\[MD-Link\]| - Lonely\b/i.test(f.name); });
+      var known = await recall(folders.key + "sha1") || {}, fresh = {}, roms = [];
       for (i = 0; i < list.length; i++) {
         var f = list[i], sha1 = "", file;
         try {
@@ -1908,15 +2002,15 @@
           }
           fresh[key] = sha1;
         } catch (err) { continue; }
-        if (turn !== folders.scan) return;
+        if (turn !== scanTurn) return;
         if (i % 20 === 0) folderSay("Checking " + (i + 1) + " of " + list.length + "…");
         var found = lookupSha1(sha1);
         if (found && !seen[sha1]) { seen[sha1] = true; roms.push({ file: f, game: found.game, version: found.version, note: null }); }
       }
-      if (turn !== folders.scan) return;
-      if (folders.input) keep("sha1", fresh);
+      if (turn !== scanTurn) return;
+      if (folders.input) keep(folders.key + "sha1", fresh);
       roms.sort(function (a, b) { return (a.version.recipe ? 0 : 1) - (b.version.recipe ? 0 : 1) || a.game.name.localeCompare(b.game.name) || a.version.label.localeCompare(b.version.label); });
-      folders.roms = roms; folders.total = list.length;
+      folders.roms = roms; folders.total = list.length; folders.done = true;
       showRoms();
     }
 
@@ -1936,17 +2030,19 @@
           [["Patch", "primary"]].forEach(function (b) {
             var button = document.createElement("button"); button.type = "button"; button.className = b[1]; button.textContent = b[0];
             button.setAttribute("aria-label", b[0] + ": " + rom.game.name + " " + rom.version.label);
-            button.addEventListener("click", function () { patchRom(rom, b[2], note, acts); }); acts.appendChild(button);
+            button.addEventListener("click", function () { patchRom(rom, note, acts); }); acts.appendChild(button);
           });
           li.appendChild(acts);
+          var twin = lonelyTwin(rom.version.sha1);
+          if (twin) acts.appendChild(jumpButton(twin, rom.game.name + " " + rom.version.label));
         }
         box.appendChild(li);
       });
     }
 
-    async function patchRom(rom, self, note, acts) {
+    async function patchRom(rom, note, acts) {
       acts.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
-      note.className = "note"; note.textContent = "Patching…";
+      note.className = "note"; note.textContent = "Patching…"; hold(1);
       try {
         if (folders.output && !await allowed(folders.output, "readwrite", true)) throw new Error("The browser wasn't allowed to save in " + folders.output.name + ".");
         var file = rom.file.file || await rom.file.handle.getFile();
@@ -1956,23 +2052,28 @@
       } catch (err) {
         rom.note = { ok: false, text: err && err.name === "NotFoundError" ? "That file isn't there any more. Press Look again." : err.message };
       }
+      hold(-1);
       note.className = "note " + (rom.note.ok ? "ok" : "bad"); note.textContent = rom.note.text;
       acts.querySelectorAll("button").forEach(function (b) { b.disabled = false; });
     }
 
     async function pick(which) {
-      var handle;
-      try { handle = await window.showDirectoryPicker({ id: "mdlink-" + which, mode: which === "input" ? "read" : "readwrite" }); }
+      var handle, mine = folders;
+      try { handle = await window.showDirectoryPicker({ id: "mdlink-" + mine.key + which, mode: which === "input" ? "read" : "readwrite" }); }
       catch (err) {
         if (err && err.name === "AbortError") return;      /* changed their mind */
         folderSay("The browser wouldn't open that folder. Try one inside your Documents or Desktop."); return;
       }
-      folders[which] = handle; keep(which, handle); showFolders();
+      mine[which] = handle; keep(mine.key + which, handle);
+      if (which === "input") { mine.borrowed = false; mine.done = false; }
+      if (mine !== folders) return;
+      showFolders();
       if (which === "input") await scanFolder();
     }
 
     async function reconnect(ask) {          /* the browser asks again for remembered folders, unless told to always allow them */
-      var a = await allowed(folders.input, "read", ask), b = await allowed(folders.output, "readwrite", ask);
+      var mine = folders, a = await allowed(mine.input, "read", ask), b = await allowed(mine.output, "readwrite", ask);
+      if (mine !== folders) return;
       $("reconnectBtn").hidden = a && b;
       if (a && folders.input) await scanFolder();
       else if (!a) folderSay("Press Reconnect, and the browser will ask if this page may use your folders again.");
@@ -1980,34 +2081,42 @@
 
     async function startFolders() {
       if (location.protocol === "file:" && packedData()) {
-        $("offlineBtn").hidden = true; $("offlineNote").textContent = "This is the offline copy. Every patch is built in, so it needs no internet.";
+        $("offlineBtn").hidden = true; $("refreshTip").hidden = true; $("offlineNote").textContent = "This is the offline copy. Every patch is built in, so it needs no internet.";
       } else if (packedData()) $("offlineBtn").href = location.href;
-      $("inBtn").addEventListener("click", function () { if (folders.can) pick("input"); else $("inFallback").click(); });
+      $("inBtn").addEventListener("click", function () { if (canFolder) pick("input"); else $("inFallback").click(); });
       $("outBtn").addEventListener("click", function () { pick("output"); });
-      $("outOffBtn").addEventListener("click", function () { folders.output = null; keep("output", null); showFolders(); });
+      $("outOffBtn").addEventListener("click", function () { folders.output = null; keep(folders.key + "output", null); showFolders(); });
       $("againBtn").addEventListener("click", function () { reconnect(true); });
       $("reconnectBtn").addEventListener("click", function () { reconnect(true); });
       $("showAll").addEventListener("change", showRoms);
       $("inFallback").addEventListener("change", function () {
         folders.files = Array.prototype.map.call(this.files, function (f) { return { path: f.webkitRelativePath || f.name, name: f.name, file: f }; });
-        folders.files.where = folders.files.length ? folders.files[0].path.split("/")[0] : ""; showFolders();
+        folders.borrowed = false; folders.files.where = folders.files.length ? folders.files[0].path.split("/")[0] : ""; showFolders();
         if (folders.files.length) scanFolder();
       });
-      if (!folders.can) {
+      if (!canFolder) {
         $("outBox").hidden = true;
         $("foldersHelp").textContent = "Choose the folder your games are in, and the page finds the ones on the list. Patched games go to your Downloads. This browser can't remember folders or save into one: open this page in Chrome or Edge for that.";
         return;
       }
-      folders.input = await recall("input") || null; folders.output = await recall("output") || null;
-      showFolders();
+      for (var set of [foldersOf.online, foldersOf.lonely]) {
+        var was = [await recall(set.key + "input"), await recall(set.key + "output")];
+        if (!set.input || set.borrowed) { set.input = was[0] || set.input; if (was[0]) set.borrowed = false; }
+        if (!set.output) set.output = was[1] || null;
+      }
+      lendFolder(); showFolders();
       if (folders.input || folders.output) await reconnect(false);
     }
 
     async function loadGames() {
       try {
         var text = await loadText("games.json");
-        state.games = parseGamesFile(text);
+        state.games = lists.online.games = parseGamesFile(text);
         state.gamesError = "";
+        try { lists.lonely.games = parseGamesFile(await loadText("lonely.json")); } catch (err) { /* no lonely games: no tabs */ }
+        if (lists.lonely.games.length) {
+          $("tabs").hidden = false; $("modePanel").setAttribute("role", "tabpanel"); $("modePanel").setAttribute("aria-labelledby", "tabOnline");
+        }
         renderGames();
         if (state.romBytes) await refreshMatch();
       } catch (err) {
@@ -2027,6 +2136,14 @@
       if (romInput.files && romInput.files[0]) onRomChosen(romInput.files[0]);
     });
     patchBtn.addEventListener("click", onPatch);
+    $("tabOnline").addEventListener("click", function () { setMode("online"); });
+    $("tabLonely").addEventListener("click", function () { setMode("lonely"); });
+    $("tabs").addEventListener("keydown", function (e) {
+      if (busy || ["ArrowLeft", "ArrowRight", "Home", "End"].indexOf(e.key) === -1) return;
+      e.preventDefault();
+      var to = e.key === "Home" ? "online" : e.key === "End" ? "lonely" : mode === "online" ? "lonely" : "online";
+      setMode(to); $(to === "lonely" ? "tabLonely" : "tabOnline").focus();
+    });
     resetBtn.addEventListener("click", resetAll);
     gameSearch.addEventListener("input", renderGames);
     statusFilter.addEventListener("change", renderGames);
@@ -2041,7 +2158,7 @@
       convertSmd: convertSmd,
       sha256Pure: sha256Pure,
       sha1Pure: sha1Pure,
-      games: function () { return state.games; },
+      games: function () { return mode === "online" ? state.games : lists.online.games; },
       parseRecipeFile: parseRecipeFile,
       parseGamesFile: parseGamesFile,
       verifyAndPatch: verifyAndPatch,

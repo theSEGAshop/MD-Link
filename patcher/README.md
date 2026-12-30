@@ -28,6 +28,12 @@ can't remember it, and save to Downloads.
 
 **Download this patcher** saves the offline copy, one file with every patch built in.
 
+### Lonely mode
+
+The second tab gives a game a computer player 2, for one console and no adapter. It has its own list, `lonely.json` (the same
+format as `games.json`), its own recipes (`recipes/lonely-*.json`) and its own two folders. Saved files end in ` - Lonely.bin`.
+Without `lonely.json` the tabs stay hidden.
+
 ### Adapters
 
 **Your adapters** makes the Pico's file with your Wi-Fi settings, writes it over USB, and updates a Pico 2 W over Wi-Fi. It is the
