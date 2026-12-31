@@ -231,7 +231,9 @@
           "label": "USA",
           "sha1": "57090434ee3ffb060b33a1dcce91d1108bf60c47",
           "size": 1048576,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/zombies-ate-my-neighbors-usa.json",
+          "notes": "Both players need this same version. USA consoles (export, 60 Hz) only. Each player presses START on the LEFT PLAYER / RIGHT PLAYER screen. Played with the 3-button controls."
         },
         {
           "label": "Europe (Zombies)",
@@ -532,7 +534,9 @@
           "label": "USA (Brutal Deluxe)",
           "sha1": "4598f1714fd05e74ab758c09263f7948c8ca1883",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/speedball-2-brutal-deluxe-usa.json",
+          "notes": "Both players need this same version. 60 Hz consoles only. Choose TWO PLAYER in the menus."
         },
         {
           "label": "Europe",
@@ -688,7 +692,9 @@
           "label": "Japan",
           "sha1": "02656b5707cf9452d4cf48378ffd3a95dc84e9c5",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/puyo-puyo-japan.json",
+          "notes": "Both players need this same version. In the menu choose the two-player game."
         }
       ]
     },
@@ -701,7 +707,9 @@
           "label": "World",
           "sha1": "14dd06fc3aa19a59a818ea1f6de150c9061b14d4",
           "size": 1048576,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/sonic-the-hedgehog-2-world.json",
+          "notes": "Both players need this same version. 1 PLAYER: player 2 is Tails. 2 PLAYER VS: the split-screen race."
         },
         {
           "label": "World (Rev A)",
@@ -975,6 +983,21 @@
           "status": "ready",
           "recipe": "recipes/wonder-boy-iii-monster-lair-japan-europe.json",
           "notes": "Both players need this same version. Both players press START on the ONE OR TWO PLAYERS screen."
+        }
+      ]
+    },
+    {
+      "id": "megapanel",
+      "name": "MegaPanel",
+      "players": "Versus puzzle",
+      "versions": [
+        {
+          "label": "Japan",
+          "sha1": "1822905930f5f3627e9f9109760205e617295fda",
+          "size": 262144,
+          "status": "ready",
+          "recipe": "recipes/megapanel-japan.json",
+          "notes": "Both players need this same version. Choose 2P VERSUS on the title screen."
         }
       ]
     },
