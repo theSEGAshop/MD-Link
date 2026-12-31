@@ -95,7 +95,9 @@
           "label": "World",
           "sha1": "564e51f6b7fe5281f281d5fcb66767ab83ecf7b9",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/golden-axe-world.json",
+          "notes": "Both players need this same version. Player 1 presses START twice; player 2 presses START on the screen where you choose a fighter."
         },
         {
           "label": "World (Rev A)",
@@ -181,7 +183,9 @@
           "label": "USA",
           "sha1": "f440dfa689f65e782a150c1686ab90d7e5cc6355",
           "size": 1048576,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/teenage-mutant-ninja-turtles-the-hyperstone-heist-usa.json",
+          "notes": "Both players need this same version. USA consoles (export, 60 Hz) only. Choose 2 PLAYERS on the title screen."
         },
         {
           "label": "Europe",
@@ -206,7 +210,9 @@
           "label": "USA",
           "sha1": "b40ea5b00f477d7b7448447f15b4c571f5e8ff0d",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/sunset-riders-usa.json",
+          "notes": "Both players need this same version. USA consoles (export, 60 Hz) only. Choose 2 PLAYERS or VERSUS on the title screen."
         },
         {
           "label": "Europe",
@@ -250,7 +256,9 @@
           "label": "USA, Europe (Rev 2)",
           "sha1": "38945360d824d2fb9535b4fd7f25b9aa9b32f019",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/altered-beast-usa-europe-rev-2.json",
+          "notes": "Both players need this same version. Player 2 presses START on the title screen for a two-player game (player 1's START is a one-player game)."
         }
       ]
     },
@@ -371,7 +379,9 @@
           "label": "USA",
           "sha1": "a5aad1d108046d9388e33247610dafb4c6516e0b",
           "size": 3145728,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/street-fighter-ii-special-champion-edition-usa.json",
+          "notes": "Both players need this same version. USA consoles (export, 60 Hz) only. 6-button pads recommended. Makes a 3.5 MB ROM."
         },
         {
           "label": "Europe",
