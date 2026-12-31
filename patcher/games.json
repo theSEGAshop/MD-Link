@@ -1062,6 +1062,27 @@
           "notes": "Both players need this same version. Japanese or Korean consoles only. Mean Bean Machine in Korean clothes: choose 1P VS. 2P MODE."
         }
       ]
+    },
+    {
+      "id": "zero-tolerance",
+      "name": "Zero Tolerance",
+      "players": "Two-player shooter, a full screen each",
+      "versions": [
+        {
+          "label": "USA, Europe (Rev A)",
+          "sha1": "d6d9733a619ba6be0dd76591d8dec621e4fdc17e",
+          "size": 2097152,
+          "status": "wanted",
+          "notes": "Needs a future firmware update."
+        },
+        {
+          "label": "Germany",
+          "sha1": "c2ea98f595cb477495a9d326ff25d91f3dbfa90b",
+          "size": 2097152,
+          "status": "wanted",
+          "notes": "Needs a future firmware update."
+        }
+      ]
     }
   ]
 }
