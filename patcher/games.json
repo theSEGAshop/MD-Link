@@ -103,7 +103,9 @@
           "label": "World (Rev A)",
           "sha1": "2ce17105ca916fbbe3ac9ae3a2086e66b07996dd",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/golden-axe-world-rev-a.json",
+          "notes": "Both players need this same version. Player 1 presses START twice; player 2 presses START on the screen where you choose a fighter."
         }
       ]
     },
@@ -252,7 +254,9 @@
           "label": "Japan, USA (En) (Rev 1)",
           "sha1": "d0713d6da20145fe9e13b56a103fce23bc6051d7",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/altered-beast-japan-usa-rev-1.json",
+          "notes": "Both players need this same version. Player 2 presses START on the title screen for a two-player game (player 1's START is a one-player game)."
         },
         {
           "label": "USA, Europe (Rev 2)",
@@ -548,7 +552,9 @@
           "label": "Japan (En)",
           "sha1": "7da217a45fafb569baee190be6a660af428cf3e5",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/speedball-2-japan.json",
+          "notes": "Both players need this same version. Choose TWO PLAYER in the menus."
         }
       ]
     },
@@ -715,7 +721,9 @@
           "label": "World (Rev A)",
           "sha1": "8bca5dcef1af3e00098666fd892dc1c2a76333f9",
           "size": 1048576,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/sonic-the-hedgehog-2-world-rev-a.json",
+          "notes": "Both players need this same version. 1 PLAYER: player 2 is Tails. 2 PLAYER VS: the split-screen race."
         }
       ]
     },
@@ -946,7 +954,9 @@
           "label": "Japan (Maou Renjishi)",
           "sha1": "56253adf20d420233722d428170a646262be226f",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/maou-renjishi-japan.json",
+          "notes": "Both players need this same version. Pick two players under GAME SELECT, or player 2 presses START to join in."
         }
       ]
     },
@@ -967,7 +977,9 @@
           "label": "Japan, Korea (Bad Omen)",
           "sha1": "5378af243fb6f592f1e1cd17e3722e2c5e807e72",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/bad-omen-japan-korea.json",
+          "notes": "Both players need this same version. Choose 2PLAYERS: a bat each."
         }
       ]
     },
@@ -1018,7 +1030,9 @@
           "label": "Japan (Shiten Myouou)",
           "sha1": "7bc3be0753b4ba8bbab2f5096e0efa0c0884dd98",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/shiten-myouou-japan.json",
+          "notes": "Both players need this same version. Choose 2P START."
         }
       ]
     }
