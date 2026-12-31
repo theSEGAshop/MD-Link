@@ -1064,6 +1064,50 @@
       ]
     },
     {
+      "id": "the-chaos-engine",
+      "name": "The Chaos Engine / Soldiers of Fortune",
+      "players": "Co-op top-down shooter",
+      "versions": [
+        {
+          "label": "Europe (The Chaos Engine)",
+          "sha1": "9e379384d948263c12dde8a8163a344f032a53af",
+          "size": 2097152,
+          "status": "ready",
+          "recipe": "recipes/the-chaos-engine-europe.json",
+          "notes": "Both players need this same version. 50 Hz (Europe) consoles only. Choose TWO PLAYER. Pick the characters with A, one player after the other."
+        },
+        {
+          "label": "USA (Soldiers of Fortune)",
+          "sha1": "619faee3d78532478aad405db335d00fb93e6850",
+          "size": 1572864,
+          "status": "ready",
+          "recipe": "recipes/soldiers-of-fortune-usa.json",
+          "notes": "Both players need this same version. USA consoles (export, 60 Hz) only. Choose TWO PLAYER. Pick the characters with A, one player after the other."
+        }
+      ]
+    },
+    {
+      "id": "skeleton-krew",
+      "name": "Skeleton Krew",
+      "players": "Co-op isometric shooter",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "2a6f6ea7d2fc1f3a396269f9455011ef95266ffc",
+          "size": 2097152,
+          "status": "wanted"
+        },
+        {
+          "label": "Europe",
+          "sha1": "9752fbd8508492dae252ae749393281ed9527de0",
+          "size": 2097152,
+          "status": "ready",
+          "recipe": "recipes/skeleton-krew-europe.json",
+          "notes": "Both players need this same version. 50 Hz (Europe) consoles only. Choose 2 PLAYER GAME."
+        }
+      ]
+    },
+    {
       "id": "zero-tolerance",
       "name": "Zero Tolerance",
       "players": "Two-player shooter, a full screen each",
