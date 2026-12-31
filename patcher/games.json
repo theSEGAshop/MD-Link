@@ -905,6 +905,99 @@
           "notes": "50 Hz (Europe) consoles only. On the controllers screen, player 2 presses right to take the other team. Nothing is saved to the cartridge."
         }
       ]
+    },
+    {
+      "id": "snow-bros",
+      "name": "Snow Bros.",
+      "players": "Co-op platform action",
+      "versions": [
+        {
+          "label": "Japan",
+          "sha1": "27caf554f48d2e3c9c6745f32dbff231eca66744",
+          "size": 1048576,
+          "status": "ready",
+          "recipe": "recipes/snow-bros-japan.json",
+          "notes": "Both players need this same version. Choose 2 PLAY START."
+        }
+      ]
+    },
+    {
+      "id": "mystical-fighter",
+      "name": "Mystical Fighter / Maou Renjishi",
+      "players": "Co-op beat-'em-up",
+      "versions": [
+        {
+          "label": "USA (Mystical Fighter)",
+          "sha1": "b8a602692e925d7e394afacd3269f2472d03635c",
+          "size": 524288,
+          "status": "ready",
+          "recipe": "recipes/mystical-fighter-usa.json",
+          "notes": "Both players need this same version. Pick two players under GAME SELECT, or player 2 presses START to join in."
+        },
+        {
+          "label": "Japan (Maou Renjishi)",
+          "sha1": "56253adf20d420233722d428170a646262be226f",
+          "size": 524288,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "devilish",
+      "name": "Devilish / Bad Omen",
+      "players": "Co-op bat and ball",
+      "versions": [
+        {
+          "label": "USA (Devilish)",
+          "sha1": "bc6f346a162cf91a788a88e44daa246d3d31ee8b",
+          "size": 524288,
+          "status": "ready",
+          "recipe": "recipes/devilish-usa.json",
+          "notes": "Both players need this same version. Choose 2PLAYERS: a bat each."
+        },
+        {
+          "label": "Japan, Korea (Bad Omen)",
+          "sha1": "5378af243fb6f592f1e1cd17e3722e2c5e807e72",
+          "size": 524288,
+          "status": "wanted"
+        }
+      ]
+    },
+    {
+      "id": "wonder-boy-iii-monster-lair",
+      "name": "Wonder Boy III: Monster Lair",
+      "players": "Co-op platform shooter",
+      "versions": [
+        {
+          "label": "Japan, Europe",
+          "sha1": "1fd3f77a2223ebeda547b81e49f3dfc9d0197439",
+          "size": 524288,
+          "status": "ready",
+          "recipe": "recipes/wonder-boy-iii-monster-lair-japan-europe.json",
+          "notes": "Both players need this same version. Both players press START on the ONE OR TWO PLAYERS screen."
+        }
+      ]
+    },
+    {
+      "id": "shadow-blasters",
+      "name": "Shadow Blasters / Shiten Myouou",
+      "players": "Co-op action",
+      "versions": [
+        {
+          "label": "USA (Shadow Blasters)",
+          "sha1": "8485453264fd67ff8e4549a9db50b4f314a6fcb5",
+          "size": 524288,
+          "status": "ready",
+          "recipe": "recipes/shadow-blasters-usa.json",
+          "notes": "Both players need this same version. Choose 2P START."
+        },
+        {
+          "label": "Japan (Shiten Myouou)",
+          "sha1": "7bc3be0753b4ba8bbab2f5096e0efa0c0884dd98",
+          "size": 524288,
+          "status": "wanted"
+        }
+      ]
     }
   ]
 }
