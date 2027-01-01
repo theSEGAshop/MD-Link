@@ -1095,7 +1095,9 @@
           "label": "USA",
           "sha1": "2a6f6ea7d2fc1f3a396269f9455011ef95266ffc",
           "size": 2097152,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/skeleton-krew-usa.json",
+          "notes": "Both players need this same version. USA consoles (export, 60 Hz) only. Choose 2 PLAYER GAME."
         },
         {
           "label": "Europe",

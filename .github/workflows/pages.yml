@@ -4,7 +4,7 @@ name: Patcher page
 on:
   push:
     branches: [main]
-    paths: ['patcher/**', '.github/workflows/pages.yml']
+    paths: ['patcher/**', '.github/workflows/pages.yml', '.github/check_page.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,6 +32,8 @@ jobs:
               assert not any(top - 4096 <= struct.unpack('<I', d[i + 12:i + 16])[0] < top for i in range(0, len(d), 512)), n + ': settings in it'
           print(len(r), 'recipes')
           PY
+      - name: Only the public page goes out
+        run: python3 .github/check_page.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: patcher }
