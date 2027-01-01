@@ -195,7 +195,9 @@
           "label": "Europe",
           "sha1": "ed6c32cae0813cbcf590fad715fa045fbeab6d78",
           "size": 1048576,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/teenage-mutant-hero-turtles-the-hyperstone-heist-europe.json",
+          "notes": "Both players need this same version. 50 Hz (Europe) consoles only. Choose 2 PLAYERS on the title screen."
         },
         {
           "label": "Japan",
@@ -224,7 +226,9 @@
           "label": "Europe",
           "sha1": "4a4f2cf397ade091e83e07bb3ffc7aa5862aeedd",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/sunset-riders-europe.json",
+          "notes": "Both players need this same version. 50 Hz (Europe) consoles only. Choose 2 PLAYERS or VERSUS on the title screen."
         }
       ]
     },
@@ -245,7 +249,9 @@
           "label": "Europe (Zombies)",
           "sha1": "f0b447196d648b282050a52bdfdd9bf0d8f3d57e",
           "size": 1048576,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/zombies-europe.json",
+          "notes": "Both players need this same version. 50 Hz (Europe) consoles only. Each player presses START on the LEFT PLAYER / RIGHT PLAYER screen. Played with the 3-button controls."
         }
       ]
     },
@@ -397,7 +403,9 @@
           "label": "Europe",
           "sha1": "2a406e2e4743de98785c85322f858abfb8221ae0",
           "size": 3145728,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/street-fighter-ii-special-champion-edition-europe.json",
+          "notes": "Both players need this same version. 50 Hz (Europe) consoles only. 6-button pads recommended. Makes a 3.5 MB ROM."
         },
         {
           "label": "Japan, Korea (Street Fighter II' Plus)",
@@ -558,7 +566,9 @@
           "label": "Europe",
           "sha1": "9c989b31de7de38bc488f825575b7f6c1db9dbee",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/speedball-2-europe.json",
+          "notes": "Both players need this same version. 50 Hz (Europe) consoles only. Choose TWO PLAYER in the menus."
         },
         {
           "label": "Japan (En)",
