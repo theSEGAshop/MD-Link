@@ -162,7 +162,9 @@
           "label": "USA, Korea (En)",
           "sha1": "68ea84146105bda91f6056932ff4fb42aa3eb4a7",
           "size": 2097152,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/contra-hard-corps-usa.json",
+          "notes": "Both players need this same version. 60 Hz consoles only. Choose 2 PLAYERS on the title screen."
         },
         {
           "label": "Europe (Probotector)",
@@ -287,7 +289,9 @@
           "label": "World",
           "sha1": "e4f8774c5f96db76a781c31476d06203ec16811a",
           "size": 524288,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/alien-storm-world.json",
+          "notes": "Both players need this same version. Choose ARCADE, then 2P PLAY. 1P VS 2P works too."
         }
       ]
     },
@@ -300,7 +304,9 @@
           "label": "USA, Europe, Korea (En)",
           "sha1": "7f82d8b57fff88bdca5d8aff85b01e231dc1239a",
           "size": 1048576,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/toejam-and-earl-usa.json",
+          "notes": "Both players need this same version. Choose TWO PLAYER. The random worlds are the same for both of you."
         },
         {
           "label": "Japan, Europe (En) (Rev A)",
