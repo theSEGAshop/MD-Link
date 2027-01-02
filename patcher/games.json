@@ -141,7 +141,9 @@
           "label": "Europe",
           "sha1": "a7b265f49ec74f7febb8463c64535ceda15c8398",
           "size": 1048576,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/gunstar-heroes-europe.json",
+          "notes": "Both players need this same version. 50 Hz (Europe) consoles only. Both press START to join before you choose a stage."
         },
         {
           "label": "Japan",
@@ -312,7 +314,9 @@
           "label": "Japan, Europe (En) (Rev A)",
           "sha1": "85e8d0a4fac591b25b77c35680ac4175976f251b",
           "size": 1048576,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/toejam-and-earl-japan-europe-rev-a.json",
+          "notes": "Both players need this same version. Choose TWO PLAYER. The random worlds are the same for both of you."
         }
       ]
     },
