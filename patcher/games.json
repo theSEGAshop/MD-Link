@@ -133,7 +133,7 @@
           "label": "USA",
           "sha1": "7721e302555f16e3242ad4a47ed87a1de1882122",
           "size": 1048576,
-          "status": "testing",
+          "status": "ready",
           "recipe": "recipes/gunstar-heroes-usa.json",
           "notes": "Both players need this same version, on USA consoles (export, 60 Hz). Both press START to join before you choose a stage."
         },
@@ -149,7 +149,7 @@
           "label": "Japan",
           "sha1": "64ae3ef9d063d21b290849809902c221f6ab10d5",
           "size": 1048576,
-          "status": "testing",
+          "status": "ready",
           "recipe": "recipes/gunstar-heroes-japan.json",
           "notes": "Both players need this same version. Not for USA consoles (export, 60 Hz). Both press START to join before you choose a stage."
         }
@@ -172,13 +172,17 @@
           "label": "Europe (Probotector)",
           "sha1": "69d905751ffa6a921586767263e45ddeb73333c2",
           "size": 2097152,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/probotector-europe.json",
+          "notes": "Both players need this same version. 50 Hz (Europe) consoles only. Choose 2 PLAYERS on the title screen."
         },
         {
           "label": "Japan",
           "sha1": "0a9d263490497c85d7010979765c48f98d9927bd",
           "size": 2097152,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/contra-the-hard-corps-japan.json",
+          "notes": "Both players need this same version. Japanese consoles only. Choose 2 PLAYERS on the title screen."
         }
       ]
     },
@@ -1178,6 +1182,52 @@
           "status": "ready",
           "recipe": "recipes/aero-blasters-japan.json",
           "notes": "Both players need this same version. Choose 2 PLAYER on the title screen. The screen stays black for about 10 seconds while it loads; that is normal."
+        }
+      ]
+    },
+    {
+      "id": "two-crude-dudes",
+      "name": "Two Crude Dudes",
+      "players": "Co-op beat-'em-up",
+      "versions": [
+        {
+          "label": "USA",
+          "sha1": "e8c2faa0de6d370a889426b38538e75c264c4456",
+          "size": 1048576,
+          "status": "ready",
+          "recipe": "recipes/two-crude-dudes-usa.json",
+          "notes": "Both players need this same version."
+        },
+        {
+          "label": "Europe",
+          "sha1": "babf6ec6dac62e7563c4fe9cb278179dc4343ea4",
+          "size": 1048576,
+          "status": "ready",
+          "recipe": "recipes/two-crude-dudes-europe.json",
+          "notes": "Both players need this same version."
+        }
+      ]
+    },
+    {
+      "id": "forgotten-worlds",
+      "name": "Forgotten Worlds",
+      "players": "Co-op shooter",
+      "versions": [
+        {
+          "label": "World (En,Ja)",
+          "sha1": "8b9a37c206c332ef23dc71f09ec40e1a92b1f83a",
+          "size": 524288,
+          "status": "ready",
+          "recipe": "recipes/forgotten-worlds-world.json",
+          "notes": "Both players need this same version. Choose 2P START."
+        },
+        {
+          "label": "World (En,Ja) (Rev A)",
+          "sha1": "79aadecc1069f47a2a8b4a0a1d55712d4f9cb8ef",
+          "size": 524288,
+          "status": "ready",
+          "recipe": "recipes/forgotten-worlds-world-rev-a.json",
+          "notes": "Both players need this same version. Choose 2P START."
         }
       ]
     },
