@@ -684,7 +684,9 @@
           "label": "USA",
           "sha1": "9793572b6d64c85c1add0721c3be388ac18777d6",
           "size": 1048576,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/rock-n-roll-racing-usa.json",
+          "notes": "Both players need this same version. 60 Hz consoles only. Choose 2 PLAYER on the title screen, or VS. MODE for a single race."
         },
         {
           "label": "Europe",
