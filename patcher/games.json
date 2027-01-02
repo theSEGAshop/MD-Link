@@ -692,7 +692,9 @@
           "label": "Europe",
           "sha1": "c4d84425c007711f006a67d6577fd90f421605e5",
           "size": 1048576,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/rock-n-roll-racing-europe.json",
+          "notes": "Both players need this same version. 50 Hz (Europe) consoles only. Choose 2 PLAYER on the title screen, or VS. MODE for a single race."
         }
       ]
     },
