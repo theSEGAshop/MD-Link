@@ -665,13 +665,17 @@
           "label": "USA, Europe",
           "sha1": "aea1dfa67b0e583a3d367a67499948998cb92f56",
           "size": 1048576,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/general-chaos-usa-europe.json",
+          "notes": "Both players need this same version. Two players only, no multitap. Choose HEAD TO HEAD or SIDE BY SIDE."
         },
         {
           "label": "Japan",
           "sha1": "9f205fc916df523ec84e0defbd0f1400a495cf8a",
           "size": 1048576,
-          "status": "wanted"
+          "status": "ready",
+          "recipe": "recipes/general-chaos-daikonsen-japan.json",
+          "notes": "Both players need this same version. Two players only, no multitap."
         }
       ]
     },
@@ -1147,6 +1151,21 @@
           "size": 2097152,
           "status": "wanted",
           "notes": "Needs a future firmware update."
+        }
+      ]
+    },
+    {
+      "id": "golden-axe-iii",
+      "name": "Golden Axe III",
+      "players": "Co-op beat-'em-up, plus versus",
+      "versions": [
+        {
+          "label": "Japan (En)",
+          "sha1": "cd9ecc1df4e01d69af9bebcf45bbd944f1b17f9f",
+          "size": 1048576,
+          "status": "ready",
+          "recipe": "recipes/golden-axe-iii-japan.json",
+          "notes": "Both players need this same version. Not for USA consoles: the game itself refuses to run on them. Choose 2P PLAY or VS MODE."
         }
       ]
     }
