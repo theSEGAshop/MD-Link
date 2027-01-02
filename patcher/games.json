@@ -1155,6 +1155,29 @@
       ]
     },
     {
+      "id": "air-buster",
+      "name": "Air Buster / Aero Blasters",
+      "players": "Co-op shooter, plus versus",
+      "versions": [
+        {
+          "label": "USA (Air Buster)",
+          "sha1": "239636cc38a865359b2deeb5f8dc3fd68da41209",
+          "size": 524288,
+          "status": "ready",
+          "recipe": "recipes/air-buster-usa.json",
+          "notes": "Both players need this same version. Choose 2 PLAYER on the title screen. The screen stays black for about 10 seconds while it loads; that is normal."
+        },
+        {
+          "label": "Japan (Aero Blasters)",
+          "sha1": "64d1964c3b6293f521427d3d83e4defe363cc129",
+          "size": 524288,
+          "status": "ready",
+          "recipe": "recipes/aero-blasters-japan.json",
+          "notes": "Both players need this same version. Choose 2 PLAYER on the title screen. The screen stays black for about 10 seconds while it loads; that is normal."
+        }
+      ]
+    },
+    {
       "id": "golden-axe-iii",
       "name": "Golden Axe III",
       "players": "Co-op beat-'em-up, plus versus",
