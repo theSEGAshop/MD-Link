@@ -262,7 +262,7 @@
 
     <details class="card adapters" id="adapterBox" data-mode="online">
       <summary><h2>Your adapters</h2><span>Set up a Pico adapter, or update one you already have</span></summary>
-      <p class="help">Each console needs its own adapter with this firmware on it. The same firmware runs the patched games here, Neo-Pool and the Media Centres. (MD Hold'em has its own for now, from its own page.)</p>
+      <p class="help">Each console needs its own adapter with this firmware on it. The same firmware runs the patched games here, Neo-Pool and the Media Centres.</p>
       <p class="adtip"><strong>Two consoles at home need no setup.</strong> With both adapters on the same home network, they find each other by themselves. To play someone somewhere else, use <a href="#onlineBox">Play over the internet</a> above.</p>
       <h3>Choose the adapter you're working with</h3>
       <div id="adapters"></div>
@@ -290,7 +290,6 @@
         <summary>Update the adapter over Wi-Fi</summary>
         <p>Pico 2 W only. The adapter can stay plugged into the Mega Drive, but don't have a link game running. This needs the internet: the firmware goes through the message server. Your adapter keeps its old firmware as well, and goes back to it by itself if the new one can't get online within 2 minutes.</p>
         <p>Made the adapter's file on the Neo-Pool page? Copy its code there ("Copy its code") and paste it under More settings here first, so the adapter knows this page.</p>
-        <p>Don't use the MD Hold'em page's firmware for this: it doesn't have the patched games' link in it yet, and the link screen would stay on "Adapter: Looking..."</p>
         <div class="actions">
           <button class="ghost" type="button" id="bOta">Update over Wi-Fi</button>
           <button class="ghost" type="button" id="bOtaStop" hidden>Cancel</button>
@@ -539,7 +538,8 @@
       </div>
 
     <footer>
-    <p class="links">More from MD-Link: <a href="https://thesegashop.github.io/Neo-Pool-MD/">Neo-Pool MD Link</a> &middot; <a href="https://thesegashop.github.io/Neo-Pool-MS/">Neo-Pool MS Link</a> &middot; <a href="https://thesegashop.github.io/MD-Holdem/">MD Hold'em</a></p>
+    <p class="links">More from MD-Link: <a href="https://thesegashop.github.io/Neo-Pool-MD/">Neo-Pool MD Link</a> &middot; <a href="https://thesegashop.github.io/Neo-Pool-MS/">Neo-Pool MS Link</a></p>
+    <p class="links" id="onlineLink" hidden>This is the offline copy. For the newest patches, go to <a href="https://thesegashop.github.io/MD-Link/">the online patcher</a>.</p>
     <p>Free, as is, no warranty. Use at your own risk: TSS Studios accepts no liability for any loss or damage.</p>
     <p>Unofficial fan project, not affiliated with SEGA or any other company. Trademarks belong to their owners.</p>
   </footer>
@@ -1787,7 +1787,7 @@
 
     async function startFolders() {
       if (location.protocol === "file:" && packedData()) {
-        $("offlineBtn").hidden = true; $("refreshTip").hidden = true; $("offlineNote").textContent = "This is the offline copy. Every patch is built in, so it needs no internet.";
+        $("offlineBtn").hidden = true; $("refreshTip").hidden = true; $("onlineLink").hidden = false; $("offlineNote").textContent = "This is the offline copy. Every patch is built in, so it needs no internet.";
       } else if (packedData()) $("offlineBtn").href = location.href;
       $("inBtn").addEventListener("click", function () { if (canFolder) pick("input"); else $("inFallback").click(); });
       $("outBtn").addEventListener("click", function () { pick("output"); });
@@ -2638,7 +2638,7 @@ var NPL = (function () {
 <script id="adapterBook">
 /* The saved adapters: every adapter this browser knows, with a name of your own. The same script and the same list
  * (npl.adapters; each key stays in npl.akey.<id>) in every MD-Link page: Neo-Pool MD Link, Neo-Pool MS Link and
- * MD Hold'em are one site, so an adapter saved in one is in the others. Keep the copies the same.
+ * the rest are one site, so an adapter saved in one is in the others. Keep the copies the same.
  * o: { store, page (this page's name), root (where the list goes), skip (the browser's own adapter), current() (id),
  *      boards, pick(id) (switch to it: returns "" or why not), add() (make a new one: "" or why not), code(id), note(text, err) } */
 var AdapterBook = function (o) {
